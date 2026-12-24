@@ -1,0 +1,27 @@
+# Compilación y recursos generados desde la instalación de Kenshi
+bin/
+obj/
+mod/
+artifacts/
+__pycache__/
+*.py[cod]
+*.dll
+*.pdb
+*.dds
+*.mesh
+*.skeleton
+*.mod
+*.zip
+*.tail
+/*.png
+/*.mp4
+
+# Datos locales
+.env
+.env.*
+*.local.props
+*.log
+core
+core.*
+.vscode/
+.idea/

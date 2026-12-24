@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using System;
+using System.Collections.Concurrent;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.IO;
+using HarmonyLib;
+using Meitou.Data.Characters;
+using Meitou.Data.Ogre;
+using Meitou.Modding;
+using static System.MathF;
+
+namespace MeitouKitsune;
+
+public sealed class Tail : IPoseModifier
+{
+    const int Start=30, Count=6;
+    const string Marker="Meitou.Kitsune.Tail.";
+    static readonly ConditionalWeakTable<SkeletonRig,SkeletonRig> Extended=new();
+    readonly ConcurrentDictionary<long,Motion> states=new();
+
+    public static void Install(Harmony harmony)
+    {
+        var content=typeof(ModContext).Assembly.GetType("Meitou.Game.Rendering.Characters.CharacterContent",true);
+        harmony.Patch(AccessTools.Method(content,"BodyRig"),postfix:new HarmonyMethod(typeof(Tail),nameof(BodyRig)));
+        harmony.Patch(AccessTools.Method(content,"Build",new[]{typeof(CharacterAppearance)}),postfix:new HarmonyMethod(typeof(Tail),nameof(FixPostures)));
+        harmony.Patch(AccessTools.Method(typeof(OgreMeshReader),"ReadFile"),postfix:new HarmonyMethod(typeof(Tail),nameof(Skin)));
+        harmony.Patch(AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights"),postfix:new HarmonyMethod(typeof(Tail),nameof(Face)));
+    }
+
+    static void Face(CharacterAppearance __0)
+    {
+        if (__0.Race?.StringId!="1-Meitou Kitsune.mod") return;
+        var head=__0.Head?.StringId;
+        bool blue=head is "6-Meitou Kitsune.mod" or "8-Meitou Kitsune.mod";
+        if(!blue && head is not ("7-Meitou Kitsune.mod" or "9-Meitou Kitsune.mod"))return;
+        var w=__0.PoseWeights;
+        void Add(string key,float amount)=>w[key]=Math.Clamp(w.GetValueOrDefault(key)+amount,-1f,1f);
+        Add("big_eyes",blue?.18f:.08f);
+        Add("long_nose",blue?-.12f:-.05f);
+        Add("wide_mouth",blue?-.12f:.05f);
+        Add("tiltup_eyes",blue?-.10f:.19f);
+        Add("narrow_eyes",blue?-.23f:.12f);
+        Add("wide_cheekbones",blue?-.08f:.17f);
+        if(__0.Female){Add("narrow_jaw",blue?.12f:.19f);Add("up_chin",blue?.12f:.04f);}
+    }
+
+    // CharacterContent copies posture layers from the 30-bone simulation setup.
+    // Recompile their packed key rows for the drawing rig only. Preserve masks,
+    // slider times and overrides, including those supplied by animation mods.
+    static readonly ConditionalWeakTable<LayerDef,LayerDef> Repacked=new();
+    static void FixPostures(CharacterAppearance __0,object __result)
+    {
+        if(__result==null || __0.Race?.StringId!="1-Meitou Kitsune.mod")return;
+        var type=__result.GetType();
+        var rig=(SkeletonRig)AccessTools.Field(type,"Rig").GetValue(__result);
+        if(rig.BoneCount!=Start+Count || rig.Handle(Marker+"0")!=Start)return;
+        var fixedLayers=(List<(LayerDef Def,float Time)>)AccessTools.Field(type,"Fixed").GetValue(__result);
+        for(int i=0;i<fixedLayers.Count;i++){
+            var (layer,time)=fixedLayers[i];
+            if(layer.Clip.Tracks.Length!=Start)continue;
+            fixedLayers[i]=(Repacked.GetValue(layer,static source=>{
+                var tracks=new BoneTrack[Start+Count];
+                source.Clip.Tracks.CopyTo(tracks,0);
+                var clip=new AnimationClip(source.Clip.Name,source.Clip.Length,tracks);
+                bool[] excluded=null;
+                if(source.Excluded!=null){
+                    excluded=new bool[tracks.Length];
+                    source.Excluded.CopyTo(excluded,0);
+                }
+                return new LayerDef(clip,excluded,source.Override,source.Label,source.RootMotionBone);
+            }),time);
+        }
+    }
+
+    static void BodyRig(CharacterAppearance __0,ref SkeletonRig __result)
+    {
+        if(__0.Race?.StringId=="1-Meitou Kitsune.mod" && __result?.BoneCount==Start)
+            __result=Extend(__result);
+    }
+    public static SkeletonRig Extend(SkeletonRig rig)=>Extended.GetValue(rig,source=>{
+        var links=new OgreBone[Count];
+        for(int i=0;i<Count;i++)links[i]=new OgreBone{Name=Marker+i,Handle=(ushort)(Start+i),
+            Parent=(ushort)(i==0?1:Start+i-1),Scale=Vector3.One,Orientation=Quaternion.Identity};
+        return source.WithExtraBones(links);
+    });
+
+    // Leave the installed mesh bound to the pelvis for classic Kenshi.
+    static void Skin(string __0,OgreMesh __result)
+    {
+        if(!string.Equals(Path.GetFileName(Path.GetDirectoryName(__0)),"Meitou Kitsune",StringComparison.OrdinalIgnoreCase))return;
+        var name=Path.GetFileNameWithoutExtension(__0).ToLowerInvariant();
+        if(name is not ("male16" or "male17" or "male18" or "male19" or "female16" or "female17" or "female18" or "female19"))return;
+        foreach(var part in __result.SubMeshes){
+            var pos=part.VertexData.ReadPositions();
+            var weights=part.BoneAssignments;
+            for(int i=weights.Count-1;i>=0;i--){
+                var old=weights[i];
+                if(old.BoneIndex!=1)continue;
+                var p=pos[old.VertexIndex];
+                float step=Math.Clamp((-p.Z-1.03f)/9.55f*Count,0,Count);
+                int j=(int)step;
+                float blend=step-j;
+                weights[i]=new(old.VertexIndex,(ushort)(j==0?1:Start+j-1),1-blend);
+                if(blend>0)weights.Add(new(old.VertexIndex,(ushort)(Start+j),blend));
+            }
+        }
+    }
+
+    sealed class Motion
+    {
+        public double Last=double.NaN;
+        public Vector3 Position,Forward;
+        public float Phase,Speed;
+        public readonly Vector2[] Angle=new Vector2[Count], Velocity=new Vector2[Count];
+    }
+    static Vector3 Pivot(float t)=>new(-.06f+1.85f*t*t,10.18f-4.15f*Sin(2.48f*t)+.24f*Sin(2*PI*t),-1.03f-9.55f*t);
+    public void ModifyPalette(in PoseModifierContext context,Span<Matrix4x4> palette)
+    {
+        if(context.Rig.BoneCount!=Start+Count || context.Rig.Handle(Marker+"0")!=Start || palette.Length<Start+Count)return;
+        var key=context.CharacterKey;
+        var m=states.GetOrAdd(key,static _=>new Motion());
+        var world=context.World;
+        var forward=new Vector3(world.M31,0,world.M33);
+        if(forward.LengthSquared()<1e-8f)return;
+        forward=Vector3.Normalize(forward);
+        double now=context.MotionSeconds;
+        lock(m){
+            float elapsed=(float)(now-m.Last);
+            var delta=world.Translation-m.Position;
+            delta.Y=0;
+            float scale=Max(.01f,Abs(context.Scale));
+            if(context.Snap || context.IsPortrait || !float.IsFinite(elapsed) || elapsed<-.05f || elapsed>.4f || delta.Length()>50*scale){
+                Array.Clear(m.Angle);Array.Clear(m.Velocity);
+                m.Phase=(key%71)*.087f;m.Speed=0;elapsed=0;
+            }
+            if(elapsed>0){
+                float speed=Min(145,delta.Length()/(scale*elapsed));
+                float turn=Math.Clamp(Vector3.Cross(m.Forward,forward).Y/elapsed,-3,3);
+                int steps=(int)Ceiling(elapsed*120);
+                float dt=elapsed/steps;
+                for(int k=0;k<steps;k++){
+                    m.Speed+=(speed-m.Speed)*(1-Exp(-8*dt));
+                    float walk=Math.Clamp(m.Speed/15,0,1);
+                    float run=Math.Clamp((m.Speed-20)/53,0,1);
+                    m.Phase+=dt*2*PI*(.24f+.61f*walk+.61f*run);
+                    for(int j=0;j<Count;j++){
+                        float phase=m.Phase-.24f*j;
+                        float yaw=(.026f+.033f*walk+.022f*run)*Sin(phase)-turn*.022f;
+                        float lift=.012f*Cos(phase)+.062f*run+(.018f*walk+.021f*run)*Sin(2*phase);
+                        var target=new Vector2(yaw,lift);
+                        float omega=17-j*1.18f;
+                        m.Velocity[j]+=dt*(omega*omega*(target-m.Angle[j])-1.46f*omega*m.Velocity[j]);
+                        m.Angle[j]+=dt*m.Velocity[j];
+                    }
+                }
+            }
+            if(elapsed>=0){m.Last=now;m.Position=world.Translation;m.Forward=forward;}
+            Matrix4x4 parent=palette[1];
+            for(int j=0;j<Count;j++){
+                var pivot=Pivot((float)j/Count);
+                var a=m.Angle[j];
+                parent=Matrix4x4.CreateRotationX(a.Y,pivot)*Matrix4x4.CreateRotationY(a.X,pivot)*parent;
+                palette[Start+j]=parent;
+            }
+        }
+        if(states.Count>1024 && (key&31)==0)
+            foreach(var pair in states)if(Math.Abs(now-pair.Value.Last)>30)states.TryRemove(pair.Key,out _);
+    }
+}
