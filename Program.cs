@@ -4,7 +4,7 @@ var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.4.1",NextId=10};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.8.0",NextId=18};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();
@@ -30,7 +30,7 @@ FcsRecord Clone(string original,int index,string name){
     return record;
 }
 var race=Clone("17-gamedata.quack",1,"Kitsune");
-race.Strings["description"]="De ojos almendrados y pupilas verticales, las Kitsune destacan en sigilo, robo y carrera. Son diestras y resistentes a las heridas, pero entrenan fuerza y dureza con dificultad.";
+race.Strings["description"]="Las Kitsune son rápidas y sigilosas. Aprenden con facilidad a robar y a luchar con katanas. Les cuesta más desarrollar fuerza y dureza, trabajar la tierra y realizar labores manuales.";
 race.Floats["strength"]=.9f;
 race.Floats["dexterity"]=1.1f;
 race.Ints["speed min skill"]=77;
@@ -40,6 +40,9 @@ race.Ints["stats good0"]=16;
 race.Ints["stats good1"]=10;
 race.Ints["stats good2"]=17;
 race.Ints["stats bad0"]=21;
+race.Ints["stats good3"]=25;
+race.Ints["stats bad1"]=3;
+race.Ints["stats bad2"]=12;
 race.References["combat anatomy"]=race.References["combat anatomy"].Select(x=>x with {Value1=125}).ToList();
 var workshop=Path.GetFullPath(data+"../../../workshop/content/233860");
 var animations=new List<FcsReference>();
@@ -60,8 +63,8 @@ race.Filenames["female mesh"]=prefix+"female.mesh";
 race.Filenames["editor limits"]=prefix+"kitsune.xml";
 var hairs=race.References["hairs"];
 hairs.RemoveAll(x=>records.Any(r=>r.StringId==x.TargetStringId && r.Ints.GetValueOrDefault("attach slot")==2));
-foreach(int style in new[]{16,17,18,19}){
-    var hair=Clone($"{2644+style%2}-clothes_v2.mod",style-14,"Kitsune "+new[]{"Aki","Yuki","Kaede","Sora"}[style-16]);
+foreach(int style in new[]{16,17,18,19,20}){
+    var hair=Clone($"{2644+style%2}-clothes_v2.mod",style==20?14:style-14,"Kitsune "+new[]{"Aki","Yuki","Kaede","Sora","Inari"}[style-16]);
     hair.Filenames["mesh"]=prefix+$"male{style}.mesh";
     hair.Filenames["mesh female"]=prefix+$"female{style}.mesh";
     hairs.Add(new(hair.StringId,100,0,0));
@@ -79,6 +82,24 @@ foreach(var sex in new[]{"female","male"}){
         race.References["heads "+sex].Add(new(head.StringId,100,0,0));
     }
 }
+// Keep all previously issued IDs and editor positions stable.
+foreach(var (id,name,variant,colour) in new[]{
+    (10,"Sumire","_variant6",0xc4ff),
+    (11,"Hotaru","_variant3",0xfe26),
+    (12,"Akane","_variant5",0xfaab),
+    (13,"Inari","_variant6",0x74f7)}){
+    const string dir="character/skins/human_female/human_female_head";
+    string texture="female-"+name.ToLowerInvariant()+".dds";
+    Iris.Build(data+dir+variant+"_diffuse_HI.dds",folder+texture,true,(ushort)colour);
+    var head=Clone("5348-chareditor.mod",id,name+" female");
+    head.Bools["playable"]=true;
+    head.Filenames["mask map"]="./data/"+dir+"_mask.dds";
+    head.Filenames["normal map"]="./data/"+dir+(variant=="_variant5"?variant:"")+"_normal_HI.dds";
+    head.Filenames["texture map"]=prefix+texture;
+    race.References["heads female"].Add(new(head.StringId,100,0,0));
+}
+World.Shrine(file,prefix);
+Sinoria.Build(file);
 var human=records.Single(r=>r.RecordType==FcsRecordType.RaceGroup && r.Name=="Human");
 var patch=new FcsRecord{StringId=human.StringId,Name=human.Name,Type=human.Type,Flags=17};
 patch.References["races"]=[new(race.StringId,0,0,0)];
@@ -86,7 +107,7 @@ file.Records.Add(patch);
 var path=folder+mod+".mod";
 FcsWriter.WriteFile(file,path);
 var check=FcsReader.ReadFile(path);
-if(check.Records.Count!=10 || !check.Records[0].Bools["playable"] || check.Records[9].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
+if(check.Records.Count!=19 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
 foreach(var r in check.Records){
     Console.WriteLine(r);
     foreach(var f in r.Filenames.Values.Where(f=>f.StartsWith(prefix)))

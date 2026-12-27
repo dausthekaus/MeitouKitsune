@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
-M="${MEITOU:-$HOME/.local/share/Meitou/versions/0.47.0}"
+M="${MEITOU:-$HOME/.local/share/Meitou/versions/0.53.0}"
 C=$(find "$HOME/.dotnet/sdk" -name csc.dll | sort -V | tail -1)
 refs=()
 for lib in System.Private.CoreLib System.Runtime System.Collections System.Linq MeitouClient Meitou.Core Meitou.Data Meitou.Simulation 0Harmony; do

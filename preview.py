@@ -15,6 +15,8 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None):
        wide_mouth=-.12 if blue else .05,tiltup_eyes=-.10 if blue else .19,
        narrow_eyes=-.23 if blue else .12,wide_cheekbones=-.08 if blue else .17,
        narrow_jaw=.12 if blue else .19,up_chin=.12 if blue else .04)
+   if face in ("Sumire","Hotaru","Akane","Inari"):
+    weights={k:float(w) for k,w in (line.split() for line in Path(f"obj/{face}.weights").read_text().splitlines())}
    for key,w in weights.items():
     i=b.find(key.encode()+b'\n')
     if i<0:continue
@@ -30,6 +32,7 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None):
   tex=np.array(Image.open(root/'data/character'/('hair/textures/Texture HairMod_Female03_LO.dds' if hair else f'skins/human_{sex}/human_{sex}_head_diffuse_HI.dds')).convert('RGBA'))
   if face and not hair:
    path=out/f'{sex}-aoi.dds' if blue else root/f'data/character/skins/human_{sex}/human_{sex}_head_variant3_diffuse_HI.dds'
+   if face in ("Sumire","Hotaru","Akane","Inari"):path=out/f"female-{face.lower()}.dds"
    tex=np.array(Image.open(path).convert('RGBA'))
   for ids in tri:
    xy=pts[ids,:2]
@@ -48,10 +51,11 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None):
    if hair:
     i=0 if style%2==0 else 2
     keep=colors[:,i+1]>=(120 if i==0 else 20)
-    rgb=np.array([228,125,66])*(.32+.78*colors[:,i,None]/255)
+    rgb=np.array({"Inari":[248,222,188],"Sumire":[225,212,239],"Hotaru":[206,203,200],"Akane":[134,68,47]}.get(face,[228,125,66]))*(.32+.78*colors[:,i,None]/255)
    else:
     keep=np.ones(len(x),bool)
     rgb=colors[:,:3].astype(float)
+    if face=="Inari":rgb[y>H/2+scale*(height-16.42)]=[61,81,101]
     if height<16:rgb[:]=[100,111,123]
    light=np.clip((w@norm[ids])@[-.47,.65,.59],0,1)
    rgb*=.52+.64*light[:,None]
@@ -68,3 +72,9 @@ if __name__=='__main__':
  faces.save('faces.png')
  faces.resize((1080,412)).save('/tmp/kfaces.png')
  view('female',16,0,680,18.06,960,230,'Aoi').save('aoi.png')
+ new=Image.new('RGB',(1516,704),'#191e22')
+ draw=ImageDraw.Draw(new)
+ for i,(style,title,angle) in enumerate([(18,'Sumire',.12),(19,'Hotaru',-.18),(16,'Akane',.2)]):
+  new.paste(view('female',style,angle,144,18.48,500,636,title),(508*i,0))
+  draw.text((508*i+24,650),str(i+7)+'    /    '+title,font=font,fill='#edc599')
+ new.save('faces-0.5.png')

@@ -4,7 +4,7 @@ using System.Buffers.Binary;
 // Pack an original radial iris into the eye UV island of a local vanilla DXT5 skin.
 // Only RGB blocks inside the iris are generated. Alpha, skin and normal data stay vanilla.
 static class Iris {
- public static void Build(string source,string destination,bool female){
+ public static void Build(string source,string destination,bool female,ushort highlight=0x665f){
     var data=File.ReadAllBytes(source);
     if(!data.AsSpan(84,4).SequenceEqual("DXT5"u8)||BitConverter.ToInt32(data,12)!=1024||BitConverter.ToInt32(data,16)!=1024)throw new InvalidDataException(source);
     double u=female?.16419:.11098,v=female?.83615:.74299;
@@ -26,7 +26,7 @@ static class Iris {
                 indices|=(uint)code<<(2*i);
             }
             var rgb=data.AsSpan(offset+(y*blocks+x)*16+8,8);
-            BinaryPrimitives.WriteUInt16LittleEndian(rgb,0x665f);
+            BinaryPrimitives.WriteUInt16LittleEndian(rgb,highlight);
             BinaryPrimitives.WriteUInt16LittleEndian(rgb[2..],0x0022);
             BinaryPrimitives.WriteUInt32LittleEndian(rgb[4..],indices);
         }

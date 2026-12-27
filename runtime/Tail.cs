@@ -23,8 +23,14 @@ public sealed class Tail : IPoseModifier
     {
         var content=typeof(ModContext).Assembly.GetType("Meitou.Game.Rendering.Characters.CharacterContent",true);
         harmony.Patch(AccessTools.Method(content,"BodyRig"),postfix:new HarmonyMethod(typeof(Tail),nameof(BodyRig)));
-        harmony.Patch(AccessTools.Method(content,"Build",new[]{typeof(CharacterAppearance)}),postfix:new HarmonyMethod(typeof(Tail),nameof(FixPostures)));
-        harmony.Patch(AccessTools.Method(typeof(OgreMeshReader),"ReadFile"),postfix:new HarmonyMethod(typeof(Tail),nameof(Skin)));
+        var build=AccessTools.Method(content,"Build",new[]{typeof(CharacterAppearance),typeof(bool)})
+            ?? AccessTools.Method(content,"Build",new[]{typeof(CharacterAppearance)})
+            ?? throw new MissingMethodException(content.FullName,"Build");
+        harmony.Patch(build,postfix:new HarmonyMethod(typeof(Tail),nameof(FixPostures)));
+        var skin=new HarmonyMethod(typeof(Tail),nameof(Skin));
+        harmony.Patch(AccessTools.Method(typeof(OgreMeshReader),"ReadFile",new[]{typeof(string)}),postfix:skin);
+        var reader=AccessTools.Method(typeof(OgreMeshReader),"ReadFile",new[]{typeof(string),typeof(bool)});
+        if(reader!=null)harmony.Patch(reader,postfix:skin);
         harmony.Patch(AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights"),postfix:new HarmonyMethod(typeof(Tail),nameof(Face)));
     }
 
@@ -33,9 +39,41 @@ public sealed class Tail : IPoseModifier
         if (__0.Race?.StringId!="1-Meitou Kitsune.mod") return;
         var head=__0.Head?.StringId;
         bool blue=head is "6-Meitou Kitsune.mod" or "8-Meitou Kitsune.mod";
-        if(!blue && head is not ("7-Meitou Kitsune.mod" or "9-Meitou Kitsune.mod"))return;
         var w=__0.PoseWeights;
         void Add(string key,float amount)=>w[key]=Math.Clamp(w.GetValueOrDefault(key)+amount,-1f,1f);
+        if(__0.Female){
+            switch(head){
+                case "13-Meitou Kitsune.mod": // Inari
+                    Add("big_eyes",-.24f); Add("narrow_eyes",-.10f); Add("tiltup_eyes",-.20f);
+                    Add("high_eyes",-.14f); Add("high_brows",.18f); Add("close_eyes",-.10f);
+                    Add("long_nose",-.18f); Add("wide_nose",-.12f); Add("tiltup_nose",.16f);
+                    Add("wide_cheeks",.29f); Add("wide_cheekbones",-.1f);
+                    Add("narrow_jaw",.16f); Add("up_chin",.25f); Add("wide_chin",-.13f);
+                    Add("inari_detail",1f);
+                    return;
+                case "10-Meitou Kitsune.mod": // Sumire
+                    Add("big_eyes",.26f); Add("narrow_eyes",-.46f); Add("tiltup_eyes",-.24f);
+                    Add("high_eyes",-.12f); Add("high_brows",.18f); Add("close_eyes",-.11f);
+                    Add("long_nose",-.19f); Add("wide_nose",-.11f); Add("tiltup_nose",.11f);
+                    Add("wide_mouth",-.18f); Add("big_mouth",-.09f); Add("wide_cheeks",.23f);
+                    Add("wide_cheekbones",-.12f); Add("narrow_jaw",.19f); Add("up_chin",.32f);
+                    Add("wide_chin",-.18f);
+                    return;
+                case "11-Meitou Kitsune.mod": // Hotaru
+                    Add("big_eyes",.15f); Add("narrow_eyes",-.18f); Add("tiltup_eyes",.10f);
+                    Add("high_brows",.09f); Add("tiltup_brow",.13f); Add("long_nose",-.1f);
+                    Add("wide_mouth",-.08f); Add("wide_cheekbones",.12f); Add("narrow_jaw",.24f);
+                    Add("up_chin",.09f); Add("wide_chin",-.16f);
+                    return;
+                case "12-Meitou Kitsune.mod": // Akane
+                    Add("big_eyes",.11f); Add("tiltup_eyes",.24f); Add("narrow_eyes",.05f);
+                    Add("high_brows",-.14f); Add("arch_nose",.14f); Add("close_eyes",.1f);
+                    Add("wide_mouth",.13f); Add("wide_cheekbones",.2f); Add("narrow_jaw",.1f);
+                    Add("wide_chin",-.08f); Add("up_chin",-.08f);
+                    return;
+            }
+        }
+        if(!blue && head is not ("7-Meitou Kitsune.mod" or "9-Meitou Kitsune.mod"))return;
         Add("big_eyes",blue?.18f:.08f);
         Add("long_nose",blue?-.12f:-.05f);
         Add("wide_mouth",blue?-.12f:.05f);
@@ -90,8 +128,10 @@ public sealed class Tail : IPoseModifier
     {
         if(!string.Equals(Path.GetFileName(Path.GetDirectoryName(__0)),"Meitou Kitsune",StringComparison.OrdinalIgnoreCase))return;
         var name=Path.GetFileNameWithoutExtension(__0).ToLowerInvariant();
-        if(name is not ("male16" or "male17" or "male18" or "male19" or "female16" or "female17" or "female18" or "female19"))return;
+        if(name is not ("male16" or "male17" or "male18" or "male19" or "male20" or "female20" or "female16" or "female17" or "female18" or "female19"))return;
         foreach(var part in __result.SubMeshes){
+            // Some releases delegate the one-argument overload to the two-argument one.
+            if(part.BoneAssignments.Exists(w=>w.BoneIndex>=Start))continue;
             var pos=part.VertexData.ReadPositions();
             var weights=part.BoneAssignments;
             for(int i=weights.Count-1;i>=0;i--){

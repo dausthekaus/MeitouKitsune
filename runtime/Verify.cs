@@ -1,4 +1,6 @@
+using Meitou.Data.Gameplay.Construction;
 using System;
+using System.IO;
 using System.Linq;
 using Meitou.Data;
 using Meitou.Data.Fcs;
@@ -7,28 +9,61 @@ using Meitou.Data.Characters;
 using HarmonyLib;
 using MeitouKitsune;
 class Verify {
+ static void WorldTest(GameDatabase db,string game){
+    const string id="15-Meitou Kitsune.mod",folder="mod/Meitou Kitsune/";
+    var building=BuildingBuildData.From(db.Find(id),db);
+    if(!ResearchGate.Unlocked(db,new[]{"5359-gamedata.base"}).Contains(id) ||
+       !building.IsExteriorFurniture || !building.Materials.Select(m=>m.Required).SequenceEqual(new float[]{16,8,2}))
+        throw new Exception("Shrine unlock or recipe");
+    Meitou.Data.Ogre.OgreMeshReader.ReadFile(folder+"Inari.mesh");
+    if(Meitou.Data.Physics.CollisionFile.ReadFile(folder+"Inari.xml").Shapes.Count!=6)
+        throw new Exception("Shrine collision");
+    var village=FcsReader.ReadFile("mod/Meitou Kitsune Village/Meitou Kitsune Village.mod");
+    if(db.Find("2-Meitou Kitsune Village.mod")==null)
+    db.Apply(village,"Meitou Kitsune Village.mod");
+    SinoriaTest.Run(db,game,village);
+    var shrine=FcsReader.ReadFile(folder+"Meitou Kitsune.mod").Records.Skip(14).Take(4);
+    foreach(var record in village.Records.Concat(shrine))
+        foreach(var link in record.References.Values.SelectMany(x=>x))
+            if(db.Find(link.TargetStringId)==null)throw new Exception($"Missing {link.TargetStringId} on {record.Name}");
+    Console.WriteLine("Inari OK: initial research, construction, mesh, collision, village references");
+ }
  static void Main(){
  Console.WriteLine("Meitou API "+Meitou.Modding.ModApi.Version+" supports v2 "+Meitou.Modding.ModApi.Supports(2));
  var db=new GameDatabase();
  var steam=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)+"/.local/share/Steam/steamapps/";
- foreach(var f in new[]{"common/Kenshi/data/gamedata.base","common/Kenshi/data/Newwworld.mod","common/Kenshi/data/Dialogue.mod","common/Kenshi/data/rebirth.mod","workshop/content/233860/3066628535/Animation - Collection Pack.mod","workshop/content/233860/1630760930/AnimationOverhaul.mod","workshop/content/233860/2692142481/Immersive non-combat animations.mod"}){
- db.Apply(FcsReader.ReadFile(steam+f),System.IO.Path.GetFileName(f));
+ string game=steam+"common/Kenshi/";
+ foreach(var f in new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"})
+     db.Apply(FcsReader.ReadFile(game+"data/"+f),f);
+ var active=Environment.GetEnvironmentVariable("CHECK_ACTIVE")=="1";
+ var files=active ? File.ReadAllLines(game+"data/mods.cfg") :
+     new[]{"Animation - Collection Pack.mod","AnimationOverhaul.mod","Immersive non-combat animations.mod","Meitou Kitsune.mod"};
+ bool fullAnimationPack=new[]{"Animation - Collection Pack.mod","AnimationOverhaul.mod","Immersive non-combat animations.mod"}.All(mod=>files.Any(f=>f.Trim()==mod));
+ var workshop=Directory.GetDirectories(steam+"workshop/content/233860");
+ foreach(var name in files.Select(f=>f.Trim()).Where(f=>f.EndsWith(".mod"))){
+     var local=Path.Combine(game,"mods",Path.GetFileNameWithoutExtension(name),name);
+     var path=name=="Meitou Kitsune.mod" ? "mod/Meitou Kitsune/"+name :
+         name=="Meitou Kitsune Village.mod" ? "mod/Meitou Kitsune Village/"+name :
+         File.Exists(local) ? local : workshop.Select(dir=>Path.Combine(dir,name)).Single(File.Exists);
+     Console.WriteLine("FCS "+name);
+     db.Apply(FcsReader.ReadFile(path),name);
  }
- db.Apply(FcsReader.ReadFile("mod/Meitou Kitsune/Meitou Kitsune.mod"),"Meitou Kitsune.mod");
+ WorldTest(db,game);
  MovementTest.Run(steam,db);
  var rec=db.Find("1-Meitou Kitsune.mod");
  var baseRec=db.Find("17-gamedata.quack");
  foreach(var female in new[]{false,true}){
  var a=AnimationFiles.Of(db,rec,null,female);
- Console.WriteLine(string.Join(",",a));
- if(!a.SequenceEqual(AnimationFiles.Of(db,baseRec,null,female))||a.Count<3)throw new Exception("animation links");
+ Console.WriteLine($"Animation links Kitsune {a.Count}, Greenlander {AnimationFiles.Of(db,baseRec,null,female).Count}");
+ if(!a.SequenceEqual(AnimationFiles.Of(db,baseRec,null,female))||(fullAnimationPack && a.Count<3))throw new Exception("animation links");
  }
+ var original=RaceData.From(baseRec,db).StatMultipliers;
  AccessTools.Method(typeof(Traits),"Install").Invoke(null,new object[]{new Harmony("meitou-kitsune-test")});
  var r=RaceData.From(rec,db);
  if(r.Anatomy.Count!=7||r.Anatomy.Any(x=>x.BaseHp!=125)||r.SpeedMinSkill!=77||r.SpeedMaxSkill!=132)throw new Exception("health/speed");
- foreach(var (i,rate) in new[]{(1,.9f),(10,1.1f),(16,1.1f),(17,1.15f),(18,1.1f),(21,.9f)}){
+ foreach(var (i,rate) in new[]{(1,.9f),(10,1.25f),(25,1.20f),(3,.85f),(12,.85f),(16,1.1f),(17,1.15f),(18,1.1f),(21,.9f)}){
  Console.WriteLine($"{i} {r.StatMultipliers[i]}");
- if(r.StatMultipliers[i]!=rate||RaceData.From(baseRec,db).StatMultipliers[i]!=1)throw new Exception("rates");
+ if(r.StatMultipliers[i]!=rate||RaceData.From(baseRec,db).StatMultipliers[i]!=original[i])throw new Exception("rates");
  }
  }
 }

@@ -23,7 +23,10 @@ public sealed class Traits : IMod
     {
         if (__result.StringId != Id) return;
         var rates=__result.StatMultipliers;
-        rates[(int)StatsEnumerated.Thieving]=1.10f;
+        rates[(int)StatsEnumerated.Thieving]=1.25f;
+        rates[(int)StatsEnumerated.Katanas]=1.20f;
+        rates[(int)StatsEnumerated.Labouring]=.85f;
+        rates[(int)StatsEnumerated.Farming]=.85f;
         rates[(int)StatsEnumerated.Stealth]=1.10f;
         rates[(int)StatsEnumerated.Athletics]=1.15f;
         rates[(int)StatsEnumerated.Toughness]=.90f;

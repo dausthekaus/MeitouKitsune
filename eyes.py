@@ -51,4 +51,25 @@ def pupils(b,sex,read,chunks,chunk):
     delta=values.get(c,0)*(1-t)+values.get(o,0)*t
     extra.extend(chunk(0xc111,s.pack('<I3f',m,*delta)))
   poses.extend(chunk(tag,b[i+6:j]+extra))
+ if sex=='female':
+  # Separate the optional expression from the neutral facial details.
+  x,y,z=buffers[0][:,:3].T
+  dx=x+.034
+  front=np.clip((z-.86)/.22,0,1)
+  lip=np.exp(-((abs(dx)-.206)/.114)**2-((y-17.36)/.155)**2)*front
+  cheek=np.exp(-((abs(dx)-.363)/.161)**2-((y-17.69)/.247)**2)*front
+  brow=np.exp(-((dx-.423)/.195)**2-((y-18.265)/.087)**2)*front
+  def pose(name,delta):
+   payload=bytearray(name.encode()+b'\n\x01\x00\x00')
+   for index in np.where(np.max(np.abs(delta),axis=1)>.00005)[0]:
+    payload.extend(chunk(0xc111,s.pack('<I3f',index,*delta[index])))
+   poses.extend(chunk(0xc100,payload))
+  # Keep the original corners at rest. Emphasize the vermilion and the lip seam.
+  mask=front*np.exp(-(dx/.166)**4)
+  seam=17.385-.022*(dx/.20)**2
+  relief=mask*(.014*np.exp(-((y-seam-.058)/.038)**2)
+               +.013*np.exp(-((y-seam+.052)/.037)**2)
+               -.012*np.exp(-((y-seam)/.019)**2))
+  pose('inari_detail',np.c_[np.zeros_like(x),.022*cheek+.044*brow,cheek*.024+relief])
+  pose('inari_smile',np.c_[np.sign(dx)*lip*.026,lip*(.101+.033*np.sign(dx)),-lip*.012])
  return b[:a]+chunk(0x3000,b[a+6:u]+sub+b[end:start]+chunk(0xc000,poses))

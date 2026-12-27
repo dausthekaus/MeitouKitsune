@@ -90,15 +90,15 @@ def model(sex,style):
   for i in range(6):
    y=(18.96 if sex=='female' else 19.13)+i*.056
    tuft(np.array([side*(.76+.048*i),y,.39]),np.array([side*(1.16+.035*i),y+.21+i*.036,.42-i*.026]),.086,21)
- if style in (18,19):
+ if style in (18,19,20):
   # Layered locks start underneath the original hair and fan over the back.
   for i in range(15):
    lane=(i-7)/7
    rings=[]
    for t in np.linspace(0,1,23):
-    fall=6.75 if style==18 else 5.45
+    fall=6.75 if style in (18,20) else 5.45
     y=18.26-t*(fall-.97*lane**2+.25*np.cos(5*i))
-    if style==18:
+    if style in (18,20):
      x=lane*(.76+.62*np.sin(t*2.44))+.12*np.sin(8*t+lane*3)
      z=-.85-.98*np.sin(t*1.85)+.42*lane**2+.11*np.sin(i*2+t*7)
     else:
@@ -107,6 +107,18 @@ def model(sex,style):
     r=.235*np.interp(t,[0,.17,.64,.88,1],[.58,1,.94,.58,.009])
     rings.append([([x+r*np.cos(q),y,z+r*.8*np.sin(q)],(.12+.11*q,.1+.47*t)) for q in np.linspace(0,2*np.pi,11)])
    loft(rings,14)
+ if style==20:
+  # Loose, tapered waves falling forward from the temples over both shoulders.
+  for side in (-1,1):
+   for k in range(6):
+    rings=[]
+    for t in np.linspace(0,1,29):
+     h=18.69-(4.12+.52*np.cos(k*2.3)+.14*side)*t
+     x=.56+.06*k+.47*np.sin(t*2.6)+.102*np.sin(9*t+k*.43+side*.42)*np.sin(t*2.4)+.16*t
+     z=.40-.145*k+.88*t+.095*np.sin(6*t+k*.31)+.68*t*t
+     r=(.122+.024*np.cos(k))*np.interp(t,[0,.14,.54,.86,1],[.2,1,.93,.55,.015])
+     rings.append([([side*x+r*np.cos(q),h,z+1.21*r*np.sin(q)],(.13+.095*q,.14+.43*t)) for q in np.linspace(0,2*np.pi,11)])
+    loft(rings,14)
  # Curved brush with an upswept tip and overlapping tapered guard locks.
  def path(t):
   return np.array([-.06+1.85*t*t,10.18-4.15*np.sin(2.48*t)+.24*np.sin(2*np.pi*t),-1.03-9.55*t])
@@ -177,7 +189,7 @@ def hair(sex,style,modeldata):
 if __name__=='__main__':
  for sex in ['male','female']:
   face(sex)
-  for style in range(16,20):hair(sex,style,model(sex,style))
+  for style in range(16,21):hair(sex,style,model(sex,style))
  import xml.etree.ElementTree as ET
  editor=ET.parse(root/'data/editor/editor_data_human.xml')
  # Ranges relative to the new neutral face.
@@ -186,4 +198,10 @@ if __name__=='__main__':
   if row.get('target') in limits:
    low,high=limits[row.get('target')]
    row.set('min',str(low));row.set('max',str(high));row.set('mid','0')
+ female=editor.find("./Config[@gender='Female']")
+ group=next(g for g in female if g.find("Range[@target='wide_mouth']") is not None)
+ width=group.find("Range[@target='wide_mouth']")
+ slider=ET.Element('Range',name='Sonrisa',target='inari_smile',min='0',max='100',mid='0',random_variation='0')
+ slider.tail=width.tail
+ group.insert(list(group).index(width)+1,slider)
  editor.write(out/'kitsune.xml',encoding='utf-8',xml_declaration=True)

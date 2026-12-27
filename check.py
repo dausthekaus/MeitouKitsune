@@ -8,7 +8,7 @@ for gender in ('Female','Male'):
     ctx=bpy.context
     rig=next(o for o in ctx.scene.objects if o.type=='ARMATURE')
     rig.hide_set(False)
-    for suffix in ['16','17','18','19','']:
+    for suffix in ['16','17','18','19','20','']:
         path=base/'mod/Meitou Kitsune'/(gender.lower()+suffix+'.mesh')
         bpy.ops.object.select_all(action='DESELECT')
         ctx.view_layer.objects.active=rig

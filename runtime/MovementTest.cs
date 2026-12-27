@@ -16,8 +16,10 @@ static class MovementTest {
         var rig=Tail.Extend(baseRig);
         bool female=sex=="female";
         var race=db.Find("1-Meitou Kitsune.mod");
+        var body=OgreMeshReader.ReadFile(Path.GetFullPath($"mod/Meitou Kitsune/{sex}.mesh"));
+        if(body.Poses.Any(p=>p.Name=="inari_smile" && p.Target==1 && p.Vertices.Count>0)!=female)throw new Exception("smile mesh");
         var heads=race.GetReferences("heads "+sex).ToArray();
-        if(heads.Length!=6)throw new Exception("head count");
+        if(heads.Length!=(female?10:6))throw new Exception("head count");
         foreach(var h in heads.Skip(4)){
             var appearance=(CharacterAppearance)Activator.CreateInstance(typeof(CharacterAppearance),true);
             AccessTools.Property(typeof(CharacterAppearance),"Race").SetValue(appearance,race);
@@ -25,16 +27,34 @@ static class MovementTest {
             var head=db.Find(h.TargetStringId);
             AccessTools.Property(typeof(CharacterAppearance),"Head").SetValue(appearance,head);
             AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights").Invoke(null,new object[]{appearance,null});
+            if(appearance.PoseWeights.ContainsKey("inari_smile") || appearance.PoseWeights.ContainsKey("inari_detail")!=(head.StringId=="13-Meitou Kitsune.mod"))throw new Exception("smile selection");
             Console.WriteLine(head.Name+" eye weight "+appearance.PoseWeights["big_eyes"]);
-            if(appearance.PoseWeights["big_eyes"]!=(head.Name.StartsWith("Aoi")?.18f:.08f))throw new Exception("head morph");
+            if(female) File.WriteAllLines("obj/"+head.Name.Split(' ')[0]+".weights",appearance.PoseWeights.Select(p=>FormattableString.Invariant($"{p.Key} {p.Value}")));
+            if(appearance.PoseWeights["big_eyes"]!=(head.Name.Split(' ')[0] switch {"Aoi"=>.18f,"Sumire"=>.26f,"Hotaru"=>.15f,"Akane"=>.11f,"Inari"=>-.24f,_=>.08f}))throw new Exception("head morph");
+            if(head.StringId=="13-Meitou Kitsune.mod"){
+                if(appearance.PoseWeights["narrow_eyes"]!=-.10f || appearance.PoseWeights["tiltup_eyes"]!=-.20f)throw new Exception("Inari eyelids");
+                var slider=AppearanceLimits.Read("mod/Meitou Kitsune/kitsune.xml",true,.3f).Ranges.Single(r=>r.Target=="inari_smile");
+                if(slider.Mid!=0 || slider.Variation!=0 || slider.Max!=100)throw new Exception("smile defaults");
+                var bodyFile=new AppearanceFile{Record=new Meitou.Data.Fcs.FcsRecord()};
+                bodyFile.Record.Floats["inari_smile"]=.4f;
+                appearance.PoseWeights.Clear();
+                AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights").Invoke(null,new object[]{appearance,bodyFile});
+                if(appearance.PoseWeights["inari_smile"]!=.4f)throw new Exception("smile override");
+            }
             var args=new object[]{appearance,baseRig};
             AccessTools.Method(typeof(Tail),"BodyRig").Invoke(null,args);
             if(!ReferenceEquals(args[1],rig))throw new Exception("extended rig");
         }
         if(rig.BoneCount!=36 || baseRig.BoneCount!=30)throw new Exception("rig");
-        for(int style=16;style<=19;style++){
+        for(int style=16;style<=20;style++){
             var mesh=OgreMeshReader.ReadFile(Path.GetFullPath($"mod/Meitou Kitsune/{sex}{style}.mesh"));
             var weights=mesh.SubMeshes.Single().BoneAssignments;
+            var overload=typeof(OgreMeshReader).GetMethod("ReadFile",new[]{typeof(string),typeof(bool)});
+            if(overload!=null){
+                var path=Path.GetFullPath($"mod/Meitou Kitsune/{sex}{style}.mesh");
+                var other=(OgreMesh)overload.Invoke(null,new object[]{path,false});
+                if(!weights.SequenceEqual(other.SubMeshes.Single().BoneAssignments))throw new Exception("reader overload");
+            }
             if(weights.Max(w=>w.BoneIndex)!=35||weights.GroupBy(w=>w.VertexIndex).Any(g=>Math.Abs(g.Sum(w=>w.Weight)-1)>.001))throw new Exception("weights");
         }
         var palette=new Matrix4x4[36];
