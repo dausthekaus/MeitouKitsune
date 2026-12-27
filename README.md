@@ -1,4 +1,4 @@
-# Meitou Kitsune 0.8.0 · uso personal
+# Meitou Kitsune 0.10.0 · uso personal
 
 Proyecto privado. El repositorio contiene el código fuente, las pruebas y las herramientas de construcción. Los recursos derivados del juego y los paquetes instalables se generan localmente.
 
@@ -6,7 +6,7 @@ Proyecto privado. El repositorio contiene el código fuente, las pruebas y las h
 
 Con el juego cerrado, extraer el ZIP en la carpeta `Kenshi/mods/`. Comprobar que existe `Kenshi/mods/Meitou Kitsune/Meitou Kitsune.mod`. Si se restaura una versión anterior, guardar primero la carpeta instalada fuera de `mods/` para evitar mezclar versiones.
 
-Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir Human → Kitsune y seleccionar Aki, Yuki, Kaede, Sora o Inari. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
+Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir el grupo Kitsune y seleccionar Aki, Yuki, Kaede, Sora o Inari. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
 
 Las mallas se generan localmente a partir de Kenshi. Los rostros usan las poses originales y las orejas humanas quedan reducidas. Las orejas de zorro y la cola comparten la textura y el tinte del peinado. La cola sigue la pelvis en Kenshi clásico y tiene seis segmentos animados en Meitou. Al ocultar el cabello pueden desaparecer ambas piezas. La opción sin peinado puede tener el mismo efecto. El render local aproxima materiales y luces.
 
@@ -18,9 +18,11 @@ Para reconstruir desde esta carpeta con Kenshi instalado, Python con NumPy y Pil
 
     python mesh.py
     python atlas.py
+    python miko.py
     blender -b --python-exit-code 1 -P shrine.py
     dotnet run
     bash runtime/build.sh
+    python miko_preview.py
     blender -b --python-exit-code 1 -P check.py
     python package.py
 
@@ -89,3 +91,49 @@ Iris azul grisáceo en ambos motores. Meitou ajusta el tamaño, la apertura y la
 ## Versión 0.8.0 · Sinoria
 
 El complemento incorpora el mapa original en Darkfinger, las dos apariencias fijas, los residentes, el comercio, el reclutamiento y el inicio «Sinoria · Las hojas del norte». Prueba en una partida nueva para que el juego asigne todos los interiores. Para verificar el contenido instalado usa `CHECK_ACTIVE=1 CHECK_INSTALLED=1 TEST_ONLY=1 bash runtime/build.sh`. Mantén ambos mods activos durante esta prueba.
+
+## Versión 0.8.1 · Ampliación de Sinoria
+
+La aldea pasa a 71 objetos de mapa. Se retiraron las dos casas hidropónicas antiguas. La Y-House contiene la tienda de ballestas, la segunda Storm House recibe una familia y la torre funciona como guarida shinobi con mercader. Hay también una tienda de prótesis, un almacén general y cuatro artilleros. Consulta [la distribución y las indicaciones para continuar la edición](PUEBLO.md).
+
+El despliegue directo migra únicamente la versión de la zona oeste verificada antes de la limpieza. Si se detectan otras diferencias en los mapas instalados, se detiene para conservar tus ediciones. Antes de sustituir archivos desde un ZIP guarda una copia de la carpeta completa, incluido leveldata.
+
+## Versión 0.9.0 · Las miko de Sinoria
+
+- Grupo racial Kitsune independiente en el FCS. Se conserva el registro de raza original. Las condiciones de otros mods que exijan el grupo Human pueden dejar de incluir a las Kitsune.
+- Kosode y hakama en dos variantes, con las mallas y los pesos de las prendas locales como base. El Almacén de la Bahía vende la variante roja y Christina lleva la azul.
+- El cuerpo de Christina se genera desde `Sinoria/presets/Christina.bod2`. Para actualizarlo, sustituye ese archivo por la exportación del editor y vuelve a compilar.
+- El santuario incorpora cimientos hasta −26, colisiones ampliadas, pátina y laca desgastada. La vista previa de Blender recorta la parte enterrada a −5,65.
+- La vista previa de los trajes usa los pesos del rostro medidos por las pruebas de Meitou, con tonos de piel y pelo aproximados. Se muestra sin calzado ni animación.
+
+## Versión 0.9.1 · Visibilidad de las prendas
+
+El canal alfa de `Miko_N.dds` controla la cobertura del kosode y del hakama en Meitou. La versión 0.9.0 ocultaba las prendas al asignarle cero. Ahora es opaco en todos los niveles de detalle. `python check_miko.py` verifica la textura comprimida y se ejecuta también al empaquetar e instalar. Se mantienen los identificadores de las cuatro piezas.
+
+Al actualizar desde 0.9.0, cierra el juego por completo. Si el inventario conserva iconos vacíos, mueve fuera de la caché únicamente los PNG transparentes de las piezas 18 y 19 con material 20 y de las piezas 21 y 22 con material 23 de Meitou Kitsune. El instalador local lo hace automáticamente en `~/.local/share/Meitou/icons/` y `supersampled/`, conservándolos en la copia de seguridad.
+
+## Versión 0.9.2 · La escolta de Christina
+
+Kaede, Misaki y Chihaya son guardias Kitsune únicas. El inicio propio y la taberna comparten la misma formación. En Meitou, al aceptar a Christina se incorporan las guardias vivas de su grupo. El complemento usa el reclutamiento del juego y comprueba el límite de la facción antes de empezar. Las partidas donde ya se generó la aldea pueden conservar el grupo anterior. La incorporación conjunta requiere el código de Meitou y ambos mods actualizados.
+
+## Versión 0.9.3 · El mapa de Kiria
+
+Christina tiene un registro de personalidad propio con un único valor obligatorio, `PT_WARM_KIND` (11). En Meitou, la lectura de personalidad y la captura de guardado reconocen su identificador para que también se aplique a personajes existentes. El resto del grupo conserva sus rasgos.
+
+El reclutamiento ofrece tres preguntas opcionales con intervenciones de la escolta. Christina puede contestar si falta alguna guardia. Tras unirse al grupo, cada una tiene líneas para empezar una cura y agradecer la ayuda recibida. Los paquetes heredan el diálogo estándar del jugador.
+
+## Versión 0.9.4 · Por los caminos de Kenshi
+
+`RoadLines.cs` contiene 23 conversaciones de tres frases. `Sinoria.cs` genera los registros de diálogo. El complemento `runtime/RoadTalk.cs` los activa con los globos de Meitou usando el lugar, el inicio de partida, la distancia y el estado de los dos personajes. Requiere ambos mods. Las conversaciones del viaje no cambian la relación, el inventario ni el reclutamiento. Consulta [PUEBLO.md](PUEBLO.md) para los detalles.
+
+## Versión 0.10.0 · Las voces de la escolta
+
+Kaede, Misaki y Chihaya también inician conversaciones. Los gritos de combate y avisos de caída se activan en Meitou para el grupo del jugador. La taberna añade tres reclutas genéricos, incluida una miko con Medicina 55.
+
+### Paquete opcional de orígenes
+
+Instala KenshiOrigins 0.4.6 y activa Meitou Kitsune Origins después de Meitou Kitsune y KenshiOrigins. Meitou Kitsune Village sigue siendo opcional para los orígenes. La versión 0.4.5 de Origins no reconoce el campo `requiredRace`. Los archivos de la aldea y la raza no dependen de Origins.
+
+En creación, elige la raza Kitsune y busca la etiqueta Kitsune en Origin. Se mantienen los orígenes generales. El paquete añade Miko de las mareas, Guardia de la casa noble, Aprendiz de la forja sellada, Correo de la isla norte y Sombra del torii. Los cinco se pueden asignar al azar a Kitsune. Solo los personajes iniciales reciben objetos. Las asignaciones guardadas se conservan.
+
+El instalador local usa `python deploy.py --origins` para instalar y activar el paquete opcional después de actualizar Origins. Sin esa opción instala únicamente la raza y la aldea.

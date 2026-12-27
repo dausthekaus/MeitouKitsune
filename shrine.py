@@ -35,10 +35,23 @@ actor=ET.SubElement(ET.SubElement(collection,'NxSceneDesc',id='Inari'),'NxActorD
 identity='1 0 0 0 1 0 0 0 1 '
 ET.SubElement(actor,'globalPose').text=identity+'0 0 0'
 def collision(x,y,z,l,d,h):
+    h,z=z+h/2+26,(z+h/2-26)/2
     shape=ET.SubElement(actor,'NxBoxShapeDesc',dimensions=f'{l/2} {d/2} {h/2}')
     ET.SubElement(ET.SubElement(shape,'NxShapeDesc',name='Inari'),'localPose').text=identity+f'{x} {y} {z}'
 # High stone altar, inset courses and fluted offering chest
 collision(0,20,20,74,48,50)
+# Buried retaining wall with staggered joints.
+for row in range(6):
+    cuts=[-38]+list(range(-28+row%2*5,35,11))+[38]
+    for i,(left,right) in enumerate(zip(cuts,cuts[1:])):
+        box((left+right)/2,20,-4-4*row,right-left-.06,48.8,3.99,int((row+i)%4==1))
+for j in range(5):
+    top=j*1.8-2
+    box(0,-13+j*2.4,(top-26)/2,39.9,2.44,top+26,0)
+def footing(x,y,r):
+    rod((x,y,-26),(x,y,-1.8),r,0,12,r-.45)
+    for z in (-4,-10,-16,-22):
+        rod((x,y,z),(x,y,z+.65),r+.12,8,12)
 collision(0,-9,2,40,10,8)
 for j in range(3):
     for i in range(-3,4):
@@ -113,13 +126,14 @@ sign([(0,33),(-1.1,31),(0,29),(1.1,31)],24,3)
 # Torii, sleeve anchors and votive lanterns
 for side in (-1,1):
     x=side*23
+    footing(x,-40,4.9)
     collision(x,-40,20,8,8,46)
     rod((x,-40,-2),(x,-40,43),3.2,3,16,2.55)
     for z,h,r,t in [(1,7,4.6,0),(7,7,3.65,2),(10,1,3.7,4),(11,.6,3.35,6),(32,1,3,4),(41,3,3.7,2)]:
         rod((x,-40,z-h/2),(x,-40,z+h/2),r,t,12)
     for y in (-43.1,-36.9): box(x,y,6,.7,1.3,6,4)
     for x,y,z in [(side*33,-22,0),(side*21,3,9)]:
-        if not z: collision(x,y,8,8,8,20)
+        if not z: footing(x,y,5.2); collision(x,y,8,8,8,20)
         for h,r,R,t in [(-2,5,5,0),(2,5,2,1),(4,2,1.4,0),(10,2,4,1),(12,4,4,2),(13,2.6,2.6,7),(18,5,1.5,8),(21,1.6,.1,4)]:
             H={-2:2,2:4,4:10,10:12,12:13,13:18,18:21,21:23}[h]
             rod((x,y,z+h),(x,y,z+H),r,t,8,R)
@@ -213,6 +227,12 @@ assert (loaded.dimensions-ob.dimensions).length<.1
 loaded.data.materials.clear()
 loaded.data.materials.append(m)
 print('ROUNDTRIP',loaded.dimensions[:],len(loaded.data.loop_triangles),flush=True)
+# Clip the buried part for the generated inventory icon and previews only.
+clip=bmesh.new()
+clip.from_mesh(loaded.data)
+bmesh.ops.bisect_plane(clip,geom=list(clip.verts)+list(clip.edges)+list(clip.faces),plane_co=(0,0,-5.65),plane_no=(0,0,1),clear_inner=True)
+clip.to_mesh(loaded.data)
+clip.free()
 bpy.ops.render.render(write_still=True)
 aim(s.camera,(0,-210,25))
 s.camera.data.ortho_scale=114

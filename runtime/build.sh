@@ -12,7 +12,7 @@ for lib in System.Private.CoreLib System.Runtime System.Collections System.Colle
  refs+=("-r:$M/$lib.dll")
  build_refs+=("-r:$baseline/$lib.dll")
 done
-if [[ -z ${TEST_ONLY:-} ]]; then dotnet "$C" -nologo -target:library -out:"mod/Meitou Kitsune/KitsuneTraits.dll" "${build_refs[@]}" runtime/Traits.cs runtime/Tail.cs; fi
+if [[ -z ${TEST_ONLY:-} ]]; then dotnet "$C" -nologo -target:library -out:"mod/Meitou Kitsune/KitsuneTraits.dll" "${build_refs[@]}" runtime/Traits.cs runtime/Tail.cs runtime/Escort.cs runtime/RoadTalk.cs RoadLines.cs; fi
 cp runtime/meitou.json 'mod/Meitou Kitsune/'
 D=$(mktemp -d)
 mkdir -p "$D/host/fxr" "$D/shared/Microsoft.NETCore.App"

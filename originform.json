@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "origins": [
+    {
+      "id":"sinoria.miko", "requiredRace":"1-Meitou Kitsune.mod",
+      "name":"Miko de las mareas", "difficulty":"Normal", "tags":["Kitsune","Sinoria","Survival"],
+      "description":"En el santuario de Sinoria aprendiste a detener una hemorragia antes de encender incienso. Una tarde te quedaste sin vendas y desgarraste tu propia manga. Aún llevas la otra remendada.",
+      "bonuses":{"Medic":8,"Science":2}, "items":[{"record":"515-gamedata.base"},{"record":"1435-gamedata.base"}]
+    },
+    {
+      "id":"sinoria.keeper", "requiredRace":"1-Meitou Kitsune.mod",
+      "name":"Guardia de la casa noble", "difficulty":"Normal", "tags":["Kitsune","Sinoria","Combat"],
+      "description":"En la casa de Kiria practicabas la misma parada hasta oír la campana del puerto. Solo una vez descuidaste la ventana. La joven noble todavía te debe un favor.",
+      "bonuses":{"Katanas":5,"MeleeDefence":4,"Dexterity":2}
+    },
+    {
+      "id":"sinoria.forge", "requiredRace":"1-Meitou Kitsune.mod",
+      "name":"Aprendiz de la forja sellada", "difficulty":"Normal", "tags":["Kitsune","Sinoria","Technical"],
+      "description":"Ren te enseñó a escuchar el acero al enfriarse. Al marcharte devolviste las llaves del taller y juraste guardar sus secretos. El oído se vino contigo.",
+      "bonuses":{"SmithingWeapon":7,"Engineering":3,"Strength":2}
+    },
+    {
+      "id":"sinoria.runner", "requiredRace":"1-Meitou Kitsune.mod",
+      "name":"Correo de la isla norte", "difficulty":"Normal", "tags":["Kitsune","Sinoria","Survival"],
+      "description":"Cruzabas los bajíos con los mensajes sellados en una calabaza. El último iba dirigido a alguien que partió hacia el continente. Aún lo llevas contigo.",
+      "bonuses":{"Athletics":5,"Swimming":4,"Stealth":3}, "items":[{"record":"42334-changes_otto.mod","quantity":2}]
+    },
+    {
+      "id":"sinoria.shadows", "requiredRace":"1-Meitou Kitsune.mod",
+      "name":"Sombra del torii", "difficulty":"Normal", "tags":["Kitsune","Sinoria","Special"],
+      "description":"Rin te dejaba una campanilla atada a la cola cada vez que subías a la torre. La primera noche que no sonó te confió la llave del tejado.",
+      "bonuses":{"Stealth":5,"Lockpicking":4,"Thieving":3}
+    }
+  ]
+}

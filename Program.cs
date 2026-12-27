@@ -1,10 +1,10 @@
 using Meitou.Data.Fcs;
 var data=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)+"/.local/share/Steam/steamapps/common/Kenshi/data/";
-var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head)).ToArray();
+var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head || r.StringId is "2189-gamedata.base" or "2159-gamedata.base" or "2187-gamedata.base")).ToArray();
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.8.0",NextId=18};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.10.0",NextId=25};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();
@@ -99,18 +99,43 @@ foreach(var (id,name,variant,colour) in new[]{
     race.References["heads female"].Add(new(head.StringId,100,0,0));
 }
 World.Shrine(file,prefix);
+foreach(var (index,variant,title) in new[]{(18,"Miko","del santuario"),(21,"Aoi","de la marea azul")}){
+    var mat=Clone("2187-gamedata.base",index+2,"Miko · "+variant);
+    mat.Filenames["texture map"]=prefix+variant+"_D.dds";
+    mat.Filenames["normal map"]=prefix+"Miko_N.dds";
+    mat.Filenames["color map"]="";
+    foreach(var (slot,name,model) in new[]{(0,"Kosode","2189-gamedata.base"),(1,"Hakama","2159-gamedata.base")}){
+        var piece=Clone(model,index+slot,name+" "+title);
+        piece.Bools["hide hair"]=false;
+        piece.Bools["dont colorise"]=true;
+        piece.Filenames["mesh"]=prefix+name+".mesh";
+        piece.Filenames["mesh female"]=prefix+name+"_F.mesh";
+        piece.Filenames["overlap mesh"]=piece.Filenames["overlap mesh female"]="";
+        piece.References.Remove("overlap items");
+        piece.References["material"]=[new(mat.StringId,0,100,0)];
+        piece.Strings["description"]=slot==0 ? "Las miko de Sinoria cosen olas en las mangas para no olvidar el mar que cruzaron." : "Hakama de viaje. Los pliegues ocultan el paso y el dobladillo deja libres los tobillos.";
+    }
+}
 Sinoria.Build(file);
-var human=records.Single(r=>r.RecordType==FcsRecordType.RaceGroup && r.Name=="Human");
-var patch=new FcsRecord{StringId=human.StringId,Name=human.Name,Type=human.Type,Flags=17};
-patch.References["races"]=[new(race.StringId,0,0,0)];
-file.Records.Add(patch);
+var group=new FcsRecord{StringId="24-Meitou Kitsune.mod",Name="Kitsune",RecordType=FcsRecordType.RaceGroup,Flags=16};
+group.References["races"]=[new(race.StringId,0,0,0)];
+file.Records.Add(group);
 var path=folder+mod+".mod";
 FcsWriter.WriteFile(file,path);
 var check=FcsReader.ReadFile(path);
-if(check.Records.Count!=19 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
+if(check.Records.Count!=25 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
 foreach(var r in check.Records){
     Console.WriteLine(r);
     foreach(var f in r.Filenames.Values.Where(f=>f.StartsWith(prefix)))
         if(!File.Exists(folder+f[prefix.Length..]))throw new FileNotFoundException(f);
 }
 foreach(var link in hairs)Console.WriteLine(records.FirstOrDefault(r=>r.StringId==link.TargetStringId)?.Name??link.TargetStringId);
+
+// Optional bridge. The race and village can still load without Kenshi Origins.
+const string bridge="Meitou Kitsune Origins";
+var pack=new FcsFile{Author="Meitou",Description="Sinoria · Orígenes Kitsune",NextId=1,Version=1};
+pack.Dependencies.AddRange(file.Dependencies);
+pack.Dependencies.AddRange(["Meitou Kitsune.mod","KenshiOrigins.mod"]);
+Directory.CreateDirectory("mod/"+bridge);
+FcsWriter.WriteFile(pack,$"mod/{bridge}/{bridge}.mod");
+File.Copy("originform.json",$"mod/{bridge}/originform.json",true);

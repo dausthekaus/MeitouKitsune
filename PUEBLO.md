@@ -6,8 +6,8 @@ Los antepasados de los Custodios de Sinoria cruzaron el mar desde otra isla al n
 
 Activa **Meitou Kitsune** y después **Meitou Kitsune Village**. La aldea está en Darkfinger, junto al santuario que colocaste. Prueba primero en una partida nueva. Si la aldea ya estaba poblada en una partida anterior, sus edificios y habitantes pueden conservar el estado guardado. Haz una copia antes de probar una importación.
 
-- **Sinoria · Las hojas del norte** empieza en la aldea con Christina Di Inari, Kaito, Misaki y Hayato. El grupo recibe 30.000 cats y empieza con relación +35 con los Custodios.
-- En otro inicio puedes buscar a Christina entre los viajeros de la taberna. Usa el mismo registro único que en el inicio propio. Puede desplazarse por el pueblo. Saki, Kenji y Nao son reclutas comunes con nombres fijos y sin coste. Los cuatro requieren espacio en tu grupo.
+- **Sinoria · Las hojas del norte** empieza en la aldea con Christina Di Inari, Kaede, Misaki y Chihaya. El grupo recibe 30.000 cats y empieza con relación +35 con los Custodios.
+- En otro inicio puedes buscar a Christina entre los viajeros de la taberna. Al reclutarla en Meitou se unen también las guardias de su escolta que sigan vivas y en su grupo. Deja cuatro plazas libres en tu facción si viajan juntas. Saki, Kenji, Nao, Hotaru, Kanna y Souta son reclutas comunes con nombres fijos y sin coste.
 - **Kiria** es la matriarca de cabello largo rojo. Su residencia es privada. Los Custodios son neutrales por defecto y recelan de las preguntas sobre la isla y los planos.
 
 ## Edificios y habitantes
@@ -20,12 +20,24 @@ Activa **Meitou Kitsune** y después **Meitou Kitsune Village**. La aldea está 
 | Storm House | Clínica | Chiyo y Minato |
 | Longhouse | Cuartel | Takeshi, Daichi y Ayame |
 | Small Shack | Central eléctrica | Akio |
+| Small Shack | Casa de las miko | Fumika y Koharu |
 | Dos Small Shacks | Casas del Sauce y del Pino | Haru, Suzu, Mio y Riku |
-| Dos Storm House Lagoon | Cultivos hidropónicos de cáñamo del interior vanilla | Hina y Yui |
+| Storm House nueva | Casa del Cerezo | Hina y Yui |
+| Y-House | El Ojo del Zorro, ballestas y virotes | Hikari e Itsuki |
+| Watchtower | Guarida y tienda de equipo shinobi | Rin, Jin y Maki |
+| Small Shack | Prótesis y material de reparación | Sora |
+| Storm House Lagoon nueva | Almacén de la Bahía, tienda general | Emi |
 | Defensive Gate II | Guardia de la puerta | Hiroshi, Kaori y Yuto |
+| Cuatro torretas de arpón | Artillería de la puerta | Aoi, Ryota, Natsumi y Shun |
 | Santuario de Inari | Plaza ceremonial | Sin residentes |
 
 Ren ofrece katanas, katanas sin guarda, wakizashis y nodachis con fabricante Edgewalkers, además de armaduras. El inventario se sortea. Las reservas de referencia son 100.000 cats para la forja, 40.000 para la clínica y 35.000 para el bar. El juego puede variar estas cantidades hasta un 40 %. La reposición está configurada cada 24 horas. Las tiendas no ofrecen los planos de la forja.
+
+### Ampliación 0.8.1
+
+Los dos invernaderos originales se retiraron de la zona 28.7. El pueblo incluye las nuevas casas del lado oeste hasta un radio de 1.125 unidades. De las dos chozas libres en 0.8.1, una se reserva ahora para las miko. Los artilleros pertenecen al segundo grupo de la guardia y buscan torretas libres. Mantén despejadas las dos rampas.
+
+Para continuar editando, entra desde una partida nueva. Una partida en la que usaste el editor de Meitou puede volver a aplicar colocaciones antiguas al cargarla. Evita usar Save Mod desde esa sesión si reaparecen los edificios retirados.
 
 ## Cómo editar el pueblo
 
@@ -33,3 +45,29 @@ Ren ofrece katanas, katanas sin guarda, wakizashis y nodachis con fabricante Edg
 2. Para añadir vecinos crea un **CHARACTER** y un **SQUAD_TEMPLATE**. Asigna la facción, los miembros y un paquete de IA. Añade el grupo a `residents` en el pueblo para una casa o a `bar squads` para viajeros. Para una vivienda elige un tipo de edificio existente y un `layout interior` compatible. Cambiar un interior vanilla compartido puede afectar a otras ciudades.
 3. Para ampliar el mapa usa Shift+F12 en Kenshi clásico, con el complemento como destino. Construye desde **Buildings** dentro del radio ya colocado. Guarda con **Save Mod**. No añadas un segundo marcador. Comprueba el acceso y vuelve a probar desde una partida nueva.
 4. En el proyecto, `Sinoria.cs` genera los registros y los cuerpos. `Sinoria/leveldata/` conserva las zonas originales. Si editas el mapa instalado, incorpora esos archivos al proyecto antes de crear otro paquete y revisa la lista de zonas de `package.py` y `deploy.py`. Si editas registros directamente en FCS, conserva el .mod por separado y traslada los cambios al generador. El ZIP se crea desde el proyecto.
+
+## La bienvenida a los nuestros · 0.9.0
+
+Las catorce conversaciones tienen una apertura para Kitsune con prioridad superior y otra para viajeros. El filtro `target race` también puede reconocer a una Kitsune del mismo escuadrón que el interlocutor perciba. Esta regla pertenece al FCS y funciona sin instalar otro complemento de C#. Conserva las restricciones de acceso a las casas privadas y los precios habituales.
+
+Fumika y Koharu viven en una choza y visten de marfil y bermellón. Emi puede ofrecer las dos prendas por separado según el inventario del día. El traje azul de Christina es exclusivo de su personaje tanto en la taberna como en su inicio.
+
+## El mapa de Kiria · 0.9.3
+
+Christina Di Inari creció en la casa noble de Sinoria, escuchando a los mercaderes junto a Kiria. Ahora quiere recorrer Kenshi por su cuenta. Su primera ilusión es ver amanecer en Flats Lagoon. En la taberna ofrece agua incluso a quien decide seguir sin ella.
+
+Las tres preguntas de la taberna son opcionales. Kaede recuerda las escapadas de Christina, Misaki cuenta sus progresos en el agua y Chihaya explica el juramento que hicieron a Kiria. Puedes contratarlas de inmediato o después de cualquiera de las respuestas. Si una guardia no puede intervenir, Christina continúa la conversación.
+
+## Por los caminos de Kenshi · 0.9.4
+
+En el inicio de Sinoria, Christina conversa con Kaede, Misaki y Chihaya. Hay tres charlas en casa, seis en el camino, tres en ciudades y cinco sobre lugares concretos. En Flats Lagoon cada guardia tiene una respuesta diferente. En The Hub interviene Kaede y en World's End, Misaki.
+
+En otros inicios hay seis charlas adicionales. Antes del reclutamiento, Christina puede hablar con un visitante del jugador en Sinoria. Después, puede conversar con otro integrante humanoide de su escuadrón ajeno a la escolta. La réplica de ese compañero es automática y no supone una decisión de juego.
+
+Las conversaciones requieren que las dos personas estén cerca, despiertas y fuera de combate. Una llegada puede provocar una conversación tras 36 minutos de juego de silencio. En ruta, dentro de la misma zona, tienen que transcurrir tres horas de juego y el grupo debe haberse desplazado al menos 450 unidades. Ante visitantes, la espera entre saludos es de seis horas. El diálogo de cada pareja en Flats Lagoon solo se activa una vez. Los demás tienen un intervalo individual de siete días de juego. La pausa general se calcula por sesión y los límites individuales usan la memoria de diálogo del juego.
+
+## Las voces de la escolta · 0.10.0
+
+Las guardias tienen doce conversaciones nuevas entre ellas. Al entrar en combate puede gritar una de las cuatro. Si una queda inconsciente, una compañera consciente del mismo escuadrón puede avisar por su nombre en un radio de 180 unidades. Son avisos de voz y no cambian las órdenes de rescate o primeros auxilios.
+
+Los seis reclutas comunes son Saki, Kenji, Nao, Hotaru, Kanna y Souta. Hotaru es una miko con Medicina 55, tres botiquines avanzados y dos juegos de férulas avanzadas. Kanna está especializada en atletismo y sigilo. Souta es aprendiz de forja. Se unen de uno en uno y no forman parte del grupo de Christina. Una aldea ya generada puede conservar el elenco anterior.

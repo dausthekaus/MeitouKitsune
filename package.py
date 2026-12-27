@@ -6,6 +6,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parent
 mod = root / 'mod' / 'Meitou Kitsune'
+from check_miko import check_coverage
+check_coverage(mod)
 manifest = json.loads((root / 'runtime/meitou.json').read_text())
 if json.loads((mod / 'meitou.json').read_text()) != manifest:
     raise SystemExit('Rebuild the runtime before packaging.')
@@ -15,6 +17,7 @@ for sex in ('female', 'male'):
     names.update(f'{sex}{suffix}.mesh' for suffix in ('', 16, 17, 18, 19, 20))
 names.update({"female-inari.dds", "female-sumire.dds", "female-hotaru.dds", "female-akane.dds"})
 names.update({"Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png"})
+names.update({"Kosode.mesh","Kosode_F.mesh","Hakama.mesh","Hakama_F.mesh","Miko_D.dds","Aoi_D.dds","Miko_N.dds"})
 files = {}
 for name in sorted(names):
     path = mod / name
@@ -43,3 +46,7 @@ resources=[village+'.mod','Kiria.bod2','Christina.bod2','leveldata/leveldata.lev
            'leveldata/zone.28.7.zone','leveldata/zone.29.7.zone']
 package(target.with_name(target.name.replace("Kitsune-", "KitsuneVillage-")),
         {f'{village}/{f}':(root/'mod'/village/f).read_bytes() for f in resources})
+
+bridge='Meitou Kitsune Origins'
+package(target.with_name(target.name.replace("Kitsune-", "KitsuneOrigins-")),
+        {f'{bridge}/{f}':(root/'mod'/bridge/f).read_bytes() for f in (bridge+'.mod','originform.json')})

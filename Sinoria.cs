@@ -33,7 +33,7 @@ static class Sinoria {
         Directory.CreateDirectory(Dir+"leveldata");
         foreach(var f in Directory.GetFiles("Sinoria/leveldata"))
             File.Copy(f,Dir+"leveldata/"+Path.GetFileName(f),true);
-        var file=new FcsFile{Author="Meitou",Description="Sinoria · Las hojas del norte · 0.8.0",Version=2};
+        var file=new FcsFile{Author="Meitou",Description="Sinoria · Las hojas del norte · 0.10.0",Version=8};
         file.Dependencies.AddRange(parent.Dependencies);
         file.Dependencies.Add("Meitou Kitsune.mod");
         FcsRecord Add(int index,FcsRecordType type,string name){
@@ -62,7 +62,7 @@ static class Sinoria {
         town.Ints["type"]=3;
         town.Ints["num centrepoints"]=4;
         town.Floats["size radius"]=350;
-        town.Floats["town radius mult"]=1;
+        town.Floats["town radius mult"]=1.2f; // Includes the new houses west of the gate.
         town.Floats["no-foliage range"]=100;
         town.Strings["unexplored name"]="Aldea";
         Link(town,"faction",faction.StringId);
@@ -113,18 +113,86 @@ static class Sinoria {
         Trade(130,"Afilado","Deja la funda en el mostrador. Puedes probar el equilibrio de una hoja. La puerta del fondo se queda cerrada.","Enséñame las katanas y el equipo.");
         Trade(140,"Taberna","Agua, comida y cama. Si esperas que la bebida nos suelte la lengua, vas a gastar una fortuna.","¿Qué hay para el camino?");
         Trade(150,"Clínica","Entra despacio. Si traes sangre en la ropa, más vale que sea tuya.","Necesito suministros médicos.");
-        var inari=Talk(160,"Christina · La apuesta","Christina Di Inari. Y sí, he visto cómo mirabas mi katana. ¿Quieres contratar la espada o a quien la lleva?",true);
-        Line(Line(inari,162,"A ti. Hay sitio en mi escuadrón.",true),163,"Trato hecho. Yo abro camino. Y si Kiria pregunta, tú intentaste detenerme.",false,18);
-        Line(Line(inari,165,"¿Puedes guiarme hasta tu isla?",true),166,"Qué curioso. Siempre preguntáis por el norte antes de preguntar si sé nadar. Prueba con otra pregunta.");
-        Line(inari,167,"Hoy viajo sin compañía.",true);
+        Trade(180,"Hikari · El Ojo del Zorro","Apunta al suelo y deja la cuerda suelta. Si vienes de fuera, te enseñaré las ballestas una por una.","Quiero ver las ballestas y los virotes.");
+        Trade(190,"Sora · Prótesis","¿Brazo o pierna? Puedo ajustar el encaje. Si buscas las herramientas de la matriarca, te equivocaste de puerta.","Enséñame las prótesis y los kits de reparación.");
+        Trade(200,"Rin · La casa de las sombras","Has subido sin hacer ruido. Bien. Aquí puedes comprar equipo. Lo que oigas en la torre se queda en la torre.","Necesito equipo shinobi.");
+        Trade(210,"Emi · Provisiones","Avisa antes de abrir un saco. Todavía recuerdo al último viajero que quiso contar el arroz a solas.","Quiero comprar provisiones.");
+        Talk(220,"Turno de muralla","Deja la rampa libre. Desde aquí un amigo y un caníbal se parecen demasiado al caer la tarde.");
+        var inari=Talk(160,"Christina · El mapa de Kiria","¿Te queda agua? Toma, bebe de la mía. Soy Christina Di Inari, de la casa noble de Sinoria. Busco compañía para recorrer Kenshi. ¿Hacia dónde vas?",true);
+        Line(Line(inari,162,"Ven con tu escolta. Hay sitio para las cuatro.",true),163,"¡Trato hecho! Kaede, Misaki, Chihaya, nos vamos. Si Kiria pregunta por su mapa, dile que lo he sacado a pasear.",false,18);
+        // Each question can be answered even if its guard is absent or unconscious.
+        void Question(int id,int guard,string question,string comment,string answer){
+            var ask=Line(inari,id,question,true);
+            var find=Line(ask,id+1,"");
+            find.Bools["interjection"]=true;
+            find.Ints["speaker"]=3+guard-30;
+            find.Ints["score bonus"]=10;
+            Link(find,"is character",Id(guard));
+            var aside=Line(find,id+2,comment);
+            aside.Ints["speaker"]=find.Ints["speaker"];
+            var reply=Line(ask,id+3,answer);
+            Link(aside,"lines",reply.StringId);
+            foreach(int option in new[]{162,630,610,620,167})
+                if(option!=id)Link(reply,"lines",Id(option));
+        }
+        Question(630,30,"¿Qué hace una noble buscando caravana?",
+            "Su señoría ha salido por la ventana. Por tercera vez. La puerta estaba abierta.",
+            "Kaede apuesta a que algún día me rompo una pierna. De pequeña me sentaban junto a Kiria a escuchar a los mercaderes. Siempre se iban justo cuando la historia se ponía buena. Esta vez voy con ellos.");
+        Question(610,31,"¿Qué quieres ver en Kenshi?",
+            "Lleva meses preguntando por una ciudad sobre una laguna. Ya ha aprendido a nadar. Más o menos.",
+            "¡Flats Lagoon! Quiero cruzar sus pasarelas, cenar pescado y ver el sol salir del agua. Y para no volver a perder la bolsa de cats, me la ato a la cola.");
+        Question(620,32,"¿Y tu escolta está de acuerdo con el viaje?",
+            "Le juramos a Kiria que volvería entera. Se nos olvidó preguntar para cuándo.",
+            "Hicimos un pacto. Cualquiera puede pedir que paremos, nadie se queda atrás y yo hago mi turno de guardia. Me toca el amanecer. Elegí primero.");
+        Line(Line(inari,167,"Hoy no puedo llevaros.",true),168,"Entonces llévate el agua. Ya me devolverás la cantimplora cuando vuelvas a pasar por Sinoria.");
         var recruit=Talk(170,"Sinoria · Reclutas","Busco una caravana con la que salir de Sinoria. Puedo hacer guardia y cuidar de mi equipo. De los talleres no voy a hablar.",true);
         Line(Line(recruit,172,"Me sirve. Únete a mi grupo.",true),173,"De acuerdo. Déjame avisar en casa y nos vamos.",false,18);
         Line(recruit,175,"Ahora mismo no tengo sitio.",true);
 
+        var healerTalk=Talk(240,"Sinoria · Miko de camino","Soy Hotaru. Sé entablillar una pierna y cerrar una herida. Me vendría bien una caravana que me lleve adonde hagan falta mis manos.",true);
+        Line(Line(healerTalk,242,"Nos vendría bien una sanadora. Ven con nosotros.",true),243,"Voy por mi bolsa. Y tú, no apoyes tanto el peso en ese pie.",false,18);
+        Line(healerTalk,245,"Hoy no tenemos sitio.",true);
+        Talk(230,"Miko · Las mareas","Puedes encender un farol por quien hayas perdido. Deja las armas fuera del altar.");
+        // The more specific opening wins. Keep the trade and recruitment actions shared.
+        foreach(var (n,text) in new (int,string)[]{
+            (100,"¡Por fin una cara de casa! Pasa, que a estas horas ya estará listo el arroz."),
+            (110,"Ven, hazme sitio a la sombra. Cuéntame cómo les va a los nuestros allá fuera."),
+            (120,"Acércate al fuego. Aquí no hace falta levantar la voz para que te escuche. ¿Qué te inquieta?"),
+            (130,"Ven, prueba esta empuñadura. Siempre guardo las hojas más ligeras para los nuestros."),
+            (140,"¡Mira quién viene! Te he guardado un sitio junto al fogón. ¿Qué te pongo?"),
+            (150,"Ven aquí, déjame verte. Ya sabes que conmigo no hace falta hacerse el valiente."),
+            (160,"¡Ven, que te he guardado sitio! Soy Christina Di Inari. En casa me llaman «mi señora». Tú llámame Christina, que si se enteran de que quiero recorrer Kenshi me organizan un desfile."),
+            (170,"¿Sales de viaje? Me gustaría escuchar una voz de casa al otro lado del desierto. ¿Hay sitio para mí?"),
+            (180,"¡Qué alegría verte! Ven al patio y probamos juntas la tensión de las cuerdas."),
+            (190,"Pasa, tengo el banco libre. Vamos a dejar ese encaje como si fuera parte de ti."),
+            (200,"Te reconocí por el paso en la escalera. Pasa, en esta torre siempre hay sitio para los nuestros."),
+            (210,"¡Llegas a tiempo! Las miko acaban de traer ropa del santuario. ¿Quieres verla?"),
+            (240,"¡Qué alegría ver a alguien de casa! Traigo vendas del santuario y sitio en la bolsa para unas cuantas más. ¿Me llevas?"),
+            (220,"¡Buen viaje de vuelta! Desde aquí te he visto llegar antes que nadie."),
+            (230,"Ven a encender un farol conmigo. Uno por los que cruzamos y otro por los que quedaron en la isla.")
+        }){
+            var warm=Line(file.Records.Single(r=>r.StringId==Id(n)),n+300,text);
+            Link(warm,"target race",RaceId);
+            warm.Ints["score bonus"]=10;
+            if(n==100){
+                Line(Line(warm,402,"¿Dónde está la forja?",true),403,"Sigue el muro hasta la casa en forma de L. Dale recuerdos a Ren.");
+                Line(Line(warm,404,"¿Aún soñáis con el mar?",true),405,"Cada noche. A veces me despierto con el sabor de la sal en los labios.");
+                Link(warm,"lines",Id(106));
+            }else if(n==120){
+                Line(Line(warm,422,"¿Por qué no vendemos los planos?",true),423,"Una hoja nos da de comer. Un horno en manos de nuestros enemigos podría costarnos la aldea.");
+                Line(Line(warm,424,"¿Recuerdas la isla?",true),425,"Cierro los ojos y todavía veo los faroles del puerto. Algún día te contaré sus nombres.");
+            }else if(n==160){
+                warm.References["lines"]=[..inari.References["lines"]];
+            }else if(n is >=130 and <=210 or 240){
+                Link(warm,"lines",Id(n+2));
+                Link(warm,"lines",Id(n+(n is 170 or 240?5:6)));
+            }
+        }
+
         FcsRecord Person(int n,string name,bool woman,int role,int skill,int talk,string coat="2154-gamedata.base"){
             var r=Add(n,Character,name);
             r.Bools["named"]=false;
-            r.Bools["unique"]=n is 5 or 6;
+            r.Bools["unique"]=n is 5 or 6 or 30 or 31 or 32;
             r.Bools["is trader"]=role==3;
             r.Ints["female chance"]=woman?100:0;
             r.Ints["NPC class"]=role;
@@ -136,7 +204,9 @@ static class Sinoria {
             r.Ints["money max"]=300;
             Link(r,"race",RaceId,100);
             if(talk!=0) Link(r,"dialogue",Id(talk));
-            foreach(string item in new[]{coat,n==5?"51662-Newwworld.mod":"2159-gamedata.base","557-gamedata.base"})
+            int outfit=n==6?21:n is 79 or 80 or 81?18:0;
+            if(outfit!=0)coat=$"{outfit}-Meitou Kitsune.mod";
+            foreach(string item in new[]{coat,outfit!=0?$"{outfit+1}-Meitou Kitsune.mod":n==5?"51662-Newwworld.mod":"2159-gamedata.base","557-gamedata.base"})
                 Link(r,"clothing",item,1,100);
             Link(r,"weapons",n==6||skill>=25?Katana:"1020-gamedata.base",1,0,100);
             Link(r,"weapon level",n==6||skill>=30?Edge:"1057-gamedata.base",100);
@@ -149,7 +219,18 @@ static class Sinoria {
         kiria.Floats["faction importance"]=1;
         Body(kiria,"Kiria",12,14,1,87,76);
         var christina=Person(6,"Christina Di Inari",true,9,20,160);
-        Body(christina,"Christina",13,14,10,20,96);
+        var kind=Add(600,Personality,"Christina · Warm/Kind");
+        kind.Ints["tags always0"]=11;
+        Link(christina,"personality",kind.StringId);
+        var preset=FcsReader.ReadFile("Sinoria/presets/Christina.bod2");
+        var face=preset.Records.Single();
+        face.Floats["big_eyes"]=.11f;
+        face.Floats["up_chin"]=.06f;
+        face.Floats["wide_cheeks"]+=.04f;
+        FcsWriter.WriteFile(preset,Dir+"Christina.bod2");
+        christina.Filenames["body"]="./mods/"+Mod+"/Christina.bod2";
+        Person(79,"Fumika",true,4,24,230);
+        Person(80,"Koharu",true,4,18,230);
         Person(7,"Ren",false,3,40,130,"2151-gamedata.base");
         Person(8,"Yuna",true,3,22,140,"2165-gamedata.base");
         var doctor=Person(9,"Chiyo",true,3,18,150,"1168-gamedata.base");
@@ -162,6 +243,25 @@ static class Sinoria {
         Person(15,"Saki",true,9,12,170);
         Person(16,"Kenji",false,9,14,170);
         Person(17,"Nao",true,9,10,170);
+        var healer=Person(81,"Hotaru",true,9,9,240);
+        var scout=Person(82,"Kanna",true,9,13,170);
+        var smith=Person(83,"Souta",false,9,12,170);
+        void Skills(FcsRecord person,int id,params (string name,int value)[] abilities){
+            var stats=Add(id,Stats,person.Name+" · Oficio");
+            int combat=person.Ints["combat stats"];
+            foreach(string field in new[]{"strength","attack","defence","katana","dexterity","toughness2","athletics"})
+                stats.Floats[field]=combat;
+            foreach(var (field,value) in abilities)stats.Floats[field]=value;
+            Link(person,"stats",stats.StringId,0,100);
+            person.Ints["stats randomise"]=0;
+        }
+        Skills(healer,87,("medic",55),("athletics",22),("science",15));
+        healer.References.Remove("inventory");
+        Link(healer,"inventory",Med,3);
+        Link(healer,"inventory","1436-gamedata.base",2);
+        Link(healer,"inventory",Food,1);
+        Skills(scout,88,("athletics",32),("stealth",28),("perception",23));
+        Skills(smith,89,("weapon smith",30),("engineer",20),("strength",17));
         Person(18,"Daichi",false,2,46,100);
         Person(19,"Ayame",true,2,44,100);
         Person(20,"Hiroshi",false,2,48,100);
@@ -174,11 +274,65 @@ static class Sinoria {
         Person(27,"Shiori",true,2,39,100);
         Person(28,"Minato",false,2,40,100);
         Person(29,"Hina",true,4,14,110,"1168-gamedata.base");
-        Person(30,"Kaito",false,2,35,0);
-        Person(31,"Misaki",true,2,35,0);
-        Person(32,"Hayato",false,2,35,0);
+        // Keep the standard player dialogue alongside personal first aid lines.
+        void Companion(FcsRecord person,int id,string tending,string thanks){
+            var package=Add(id,DialoguePackage,person.Name+" · En ruta");
+            Link(package,"inheritsFrom","5369-gamedata.base");
+            Link(person,"dialogue package player",package.StringId);
+            foreach(var (ev,offset,text) in new[]{(18,1,tending),(21,3,thanks)}){
+                var root=Add(id+offset,Dialogue,person.Name+" · "+ev);
+                root.Bools["monologue"]=true;
+                root.Ints["repetition limit"]=2;
+                root.Ints["score bonus"]=8;
+                root.Floats["chance temporary"]=root.Floats["chance permanent"]=100;
+                Line(root,id+offset+1,text);
+                Link(package,"dialogs",root.StringId,ev);
+            }
+        }
+        Companion(christina,640,"Dame la mano. Aprieta cuanto quieras. Si me haces chillar, quedará entre nosotros.","Gracias. Cuando volvamos a Sinoria te invito a cenar. Y esta vez pago yo, palabra de noble.");
+        Companion(Person(30,"Kaede",true,2,35,0),650,"Presiona aquí. Yo sujeto la venda y vigilo el camino.","Buen vendaje. Me encargo de la primera guardia.");
+        Companion(Person(31,"Misaki",true,2,35,0),660,"Mírame. Vamos a contar hasta tres. Uno… Ya está.","Qué alivio. Por un momento pensé que iba a tener que coserme yo misma.");
+        Companion(Person(32,"Chihaya",true,2,35,0),670,"Aguanta. Si rompes otra camisa me vas a dejar sin vendas.","Gracias. Todavía me queda un brazo para hacer trampas a los dados.");
         Person(33,"Yui",true,4,14,110,"1168-gamedata.base");
 
+        Person(62,"Hikari",true,3,42,180,"2165-gamedata.base");
+        Person(63,"Sora",true,3,30,190,"1168-gamedata.base");
+        Person(64,"Rin",true,3,55,200,"2151-gamedata.base");
+        Person(65,"Emi",true,3,24,210,"1168-gamedata.base");
+        Person(66,"Jin",false,2,58,110,"2151-gamedata.base");
+        Person(67,"Maki",true,2,50,110,"2151-gamedata.base");
+        Person(68,"Itsuki",false,2,46,100);
+        var trained=Add(69,Stats,"Sinoria · Artillería");
+        foreach(var (key,value) in new[]{("turrets",70),("perception",65),("ff",70),("bow",55),("dexterity",55),
+            ("attack",36),("defence",42),("strength",32),("toughness2",38),("athletics",50),("katana",42),("medic",24)})
+            trained.Floats[key]=value;
+        foreach(var (id,name,female) in new[]{(70,"Aoi",true),(71,"Ryota",false),(72,"Natsumi",true),(73,"Shun",false)}){
+            var gunner=Person(id,name,female,2,40,220,"2151-gamedata.base");
+            Link(gunner,"stats",trained.StringId);
+            Link(gunner,"clothing","2168-gamedata.base",1,100);
+        }
+        var bows=Add(74,VendorList,"Sinoria · Ballestas y virotes");
+        bows.Ints["items count"]=80;
+        foreach(var bow in new[]{"66290-Newwworld.mod","65870-rebirth.mod","53643-rebirth.mod","66169-Newwworld.mod","95764-rebirth.mod","66534-Newwworld.mod"})
+            Link(bows,"crossbows",bow,60);
+        foreach(var ammo in new[]{"96000-Newwworld.mod","95781-rebirth.mod","95872-Newwworld.mod","96014-rebirth.mod"})
+            Link(bows,"items",ammo,130);
+        foreach(var armor in new[]{"2168-gamedata.base","55395-rebirth.mod","2214-gamedata.base"})
+            Link(bows,"clothing",armor,25);
+        var supplies=Add(75,VendorList,"Sinoria · Almacén");
+        foreach(int id in new[]{18,19}) Link(supplies,"clothing",$"{id}-Meitou Kitsune.mod",100);
+        supplies.Ints["items count"]=60;
+        foreach(var item in new[]{Food,"1016-gamedata.base","42334-changes_otto.mod","584-gamedata.base","2292-gamedata.base",
+                    "56645-rebirth.mod","43404-changes_otto.mod","580-gamedata.base","42159-gamedata.base","515-gamedata.base"})
+            Link(supplies,"items",item,100);
+        var stealth=Add(76,VendorList,"Sinoria · Sombras");
+        stealth.Ints["items count"]=40;
+        foreach(var armor in new[]{"2154-gamedata.base","2151-gamedata.base","2214-gamedata.base","2194-gamedata.base","577-gamedata.base","18029-small_changes_otto.mod"})
+            Link(stealth,"clothing",armor,100);
+        Link(stealth,"containers","1288-gamedata.base",110);
+        Link(stealth,"containers","46036-rebirth.mod",110);
+        Link(stealth,"weapons","924-gamedata.base",80);
+        Link(stealth,"weapon manufacturers",Edge,100);
         var blades=Add(40,VendorList,"Sinoria · Hojas de exportación");
         blades.Ints["items count"]=60;
         foreach(var (weapon,w) in new[]{(Katana,100),("923-gamedata.base",55),("1020-gamedata.base",35),("922-gamedata.base",25)})
@@ -225,27 +379,51 @@ static class Sinoria {
         bar.Ints["bed usage cost"]=100;
         Home(bar,"1111-gamedata.base","Bar",3,5,true,"1973-gamedata.base",35000);
         Home(Group(44,"Forja de las Mareas","2824-gamedata.base",7,25,26),"4014-TwoStorey.mod","Weapon Shop",1,5,true,blades.StringId,100000);
-        Home(Group(45,"Clínica de Chiyo","14472-rebirth.mod",9,28),"3384-TwoStorey.mod","Hospital",4,5,true,clinic.StringId,40000);
+        Home(Group(45,"Clínica de Chiyo","14472-rebirth.mod",9,28),"3384-TwoStorey.mod","Hospital",4,4,true,clinic.StringId,40000);
         const string shack="4092-TwoStorey.mod";
         Home(Group(46,"Central eléctrica","3107-gamedata.base",14),shack,"Power Station",6,5,false,"42080-rebirth.mod");
+        Home(Group(78,"Casa de las miko","3107-gamedata.base",79,80),shack,"Residential Small",9,1,false,"42076-rebirth.mod");
         Home(Group(47,"Casa del Sauce","3107-gamedata.base",10,11),shack,"Residential Small",9,2,false,"42076-rebirth.mod");
         Home(Group(48,"Casa del Pino","3107-gamedata.base",12,13),shack,"Residential Small",9,2,false,"42076-rebirth.mod");
-        Home(Group(49,"Invernadero del Este","42198-rebirth.mod",29),"56171-Newwworld.mod","Hydroponic Drugs",6,3,false);
-        Home(Group(50,"Invernadero del Oeste","42198-rebirth.mod",33),"56171-Newwworld.mod","Hydroponic Drugs",6,3,false);
-        var watch=Group(51,"Guardia de la puerta","52279-rebirth.mod",20,21,24);
+        // With equal handle serials Meitou sorts key 28 before 5. Reserve the new house first.
+        Home(Group(49,"Casa del Cerezo","3107-gamedata.base",29,33),"3384-TwoStorey.mod","Residential Small",9,5,false,"42076-rebirth.mod");
+        var ranger=Group(50,"El Ojo del Zorro","2824-gamedata.base",62,68);
+        ranger.Ints["crossbow levels"]=4;
+        Home(ranger,"3809-TwoStorey.mod","General Shop",1,5,true,bows.StringId,80000);
+        ranger.Ints["vendors fill total amount"]=80;
+        var workshop=Group(56,"Prótesis de Sora","3108-gamedata.base",63);
+        workshop.Ints["robotics levels"]=4;
+        workshop.Bools["public night"]=true;
+        Home(workshop,shack,"Robotics Shop",1,4,true,"95829-__december17.mod",90000);
+        Link(workshop,"vendors","64678-rebirth.mod",25);
+        var guild=Group(57,"Guarida shinobi","1533939-rebirth.mod",64,66,67);
+        guild.Bools["public night"]=true;
+        Home(guild,"4104-D-TwoStorey.mod","Thieves",8,5,true,stealth.StringId,65000);
+        Home(Group(58,"Almacén de la Bahía","2824-gamedata.base",65),"56171-Newwworld.mod","General Shop",1,4,true,supplies.StringId,40000);
+        // Keep the ordinary patrol and give only Squad2 a round-the-clock turret duty.
+        var duty=Add(77,AiPackage,"Sinoria · Defensa de la puerta");
+        Link(duty,"inherits from","52279-rebirth.mod");
+        Link(duty,"Squad2 AI Goals","5219-gamedata.base",0,24,120);
+        Link(duty,"Squad2 AI Goals","2826-gamedata.base",0,24,30);
+        var watch=Group(51,"Guardia de la puerta",duty.StringId,20,21,24);
+        foreach(int id in new[]{70,71,72,73}) Link(watch,"squad2",Id(id),1);
         watch.Bools["regenerates"]=true;
         Home(watch,"3006-Walls.mod","",0,4,true);
-        foreach(var (id,member) in new[]{(52,6),(53,15),(54,16),(55,17)}){
+        foreach(var (id,member) in new[]{(52,6),(53,15),(54,16),(55,17),(84,81),(85,82),(86,83)}){
             var guest=Group(id,"Viajeros de Sinoria "+id,"14499-gamedata.base");
-            Link(guest,"squad",Id(member),1);
+            if(member==6) Escort(guest);
+            else Link(guest,"squad",Id(member),1);
             Link(town,"bar squads",guest.StringId,1,100);
         }
         var party=Add(60,SquadTemplate,"Christina y su escolta");
         party.Bools["dont multiply"]=true;
-        Link(party,"leader",christina.StringId,1);
-        foreach(int guard in new[]{30,31,32}) Link(party,"squad",Id(guard),1);
+        Escort(party);
+        void Escort(FcsRecord squad){
+            Link(squad,"leader",christina.StringId,1);
+            foreach(int guard in new[]{30,31,32}) Link(squad,"squad",Id(guard),1);
+        }
         var start=Add(61,NewGameStartoff,"Sinoria · Las hojas del norte");
-        start.Strings["description"]="Eres Christina Di Inari. Los tuyos cruzaron el mar desde una isla del norte. Kiria te confía tres guardias y una bolsa de cats para abrir una ruta comercial. Vende las katanas. Guarda el secreto de la forja.";
+        start.Strings["description"]="Eres Christina Di Inari. Los tuyos cruzaron el mar desde una isla del norte. Kiria te confía a Kaede, Misaki y Chihaya y una bolsa de cats para abrir una ruta comercial. Vende las katanas. Guarda el secreto de la forja.";
         start.Strings["difficulty"]="Fácil";
         start.Strings["style"]="Comercio y exploración";
         start.Ints["money"]=30000;
@@ -253,6 +431,23 @@ static class Sinoria {
         Link(start,"town",town.StringId);
         Link(start,"force race",RaceId);
         Link(start,"faction relations",faction.StringId,35);
+        foreach(var scene in RoadLine.All){
+            var root=Add(scene.Id,Dialogue,"Christina · "+scene.Scene+" "+scene.Id);
+            root.Bools["monologue"]=true;
+            root.Floats["chance permanent"]=root.Floats["chance temporary"]=100;
+            root.Ints["repetition limit"]=scene.Scene==RoadLine.Lagoon?5:4;
+            Link(root,"is character",Id(scene.Speaker));
+            var first=Line(root,scene.Id+1,scene.First);
+            var reply=Line(first,scene.Id+2,scene.Reply,true);
+            Line(reply,scene.Id+3,scene.Last);
+        }
+        foreach(var alert in RoadLine.Alerts){
+            var root=Add(alert.Id,Dialogue,"Sinoria · Alerta "+alert.Id);
+            root.Bools["monologue"]=true;
+            root.Floats["chance permanent"]=root.Floats["chance temporary"]=100;
+            var line=Line(root,alert.Id+1,alert.A);
+            line.Strings["text1"]=alert.B;
+        }
         if(file.Records.DistinctBy(r=>r.StringId).Count()!=file.Records.Count) throw new InvalidDataException("Duplicate Sinoria ID");
         FcsWriter.WriteFile(file,Dir+Mod+".mod");
     }

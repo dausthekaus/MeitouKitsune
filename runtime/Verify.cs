@@ -11,6 +11,11 @@ using MeitouKitsune;
 class Verify {
  static void WorldTest(GameDatabase db,string game){
     const string id="15-Meitou Kitsune.mod",folder="mod/Meitou Kitsune/";
+    foreach(string part in new[]{"Kosode","Hakama"})
+    foreach(string suffix in new[]{"","_F"}){
+        var mesh=Meitou.Data.Ogre.OgreMeshReader.ReadFile(folder+part+suffix+".mesh");
+        if(mesh.SubMeshes.Single().BoneAssignments.Count()==0)throw new Exception("Missing garment weights");
+    }
     var building=BuildingBuildData.From(db.Find(id),db);
     if(!ResearchGate.Unlocked(db,new[]{"5359-gamedata.base"}).Contains(id) ||
        !building.IsExteriorFurniture || !building.Materials.Select(m=>m.Required).SequenceEqual(new float[]{16,8,2}))
@@ -21,6 +26,8 @@ class Verify {
     var village=FcsReader.ReadFile("mod/Meitou Kitsune Village/Meitou Kitsune Village.mod");
     if(db.Find("2-Meitou Kitsune Village.mod")==null)
     db.Apply(village,"Meitou Kitsune Village.mod");
+    Escort.Install(new Harmony("meitou-kitsune-escort-test"));
+    RoadTalk.Install(new Harmony("meitou-kitsune-road-test"));
     SinoriaTest.Run(db,game,village);
     var shrine=FcsReader.ReadFile(folder+"Meitou Kitsune.mod").Records.Skip(14).Take(4);
     foreach(var record in village.Records.Concat(shrine))

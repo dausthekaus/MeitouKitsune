@@ -33,6 +33,10 @@ static class MovementTest {
             if(appearance.PoseWeights["big_eyes"]!=(head.Name.Split(' ')[0] switch {"Aoi"=>.18f,"Sumire"=>.26f,"Hotaru"=>.15f,"Akane"=>.11f,"Inari"=>-.24f,_=>.08f}))throw new Exception("head morph");
             if(head.StringId=="13-Meitou Kitsune.mod"){
                 if(appearance.PoseWeights["narrow_eyes"]!=-.10f || appearance.PoseWeights["tiltup_eyes"]!=-.20f)throw new Exception("Inari eyelids");
+                var preset=AppearanceFile.Read("mod/Meitou Kitsune Village/Christina.bod2");
+                appearance.PoseWeights.Clear();
+                AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights").Invoke(null,new object[]{appearance,preset});
+                File.WriteAllLines("obj/Christina.weights",appearance.PoseWeights.Select(p=>FormattableString.Invariant($"{p.Key} {p.Value}")));
                 var slider=AppearanceLimits.Read("mod/Meitou Kitsune/kitsune.xml",true,.3f).Ranges.Single(r=>r.Target=="inari_smile");
                 if(slider.Mid!=0 || slider.Variation!=0 || slider.Max!=100)throw new Exception("smile defaults");
                 var bodyFile=new AppearanceFile{Record=new Meitou.Data.Fcs.FcsRecord()};
