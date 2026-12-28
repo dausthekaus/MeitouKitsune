@@ -1,12 +1,30 @@
-# Meitou Kitsune 0.11.0 · uso personal
+# Meitou Kitsune 0.15.0 · uso personal
 
 Proyecto privado. El repositorio contiene el código fuente, las pruebas y las herramientas de construcción. Los recursos derivados del juego y los paquetes instalables se generan localmente.
+
+## Versión 0.15.0 · Ran sale de viaje
+
+Puedes reclutar a Ran por **100.000 cats**. En Meitou el precio baja a **50.000** si Christina habla con ella o la acompaña en la misma escuadra a 180 unidades o menos de Ran. Pregunta «¿Te vendrías de viaje con nosotros?». El pago aparece solo si tienes fondos suficientes.
+
+Ran recibe visitas de día en Hidden Forest. Para ver sus recuerdos de Sinoria, selecciona únicamente a Christina Di Inari al iniciar la conversación en Meitou. Su identificación depende del registro de personaje y funciona tanto en su inicio como tras reclutarla en la taberna. Los demás viajeros pueden preguntar por el bosque, las nueve colas y el camino a Sinoria.
+
+La coleta alta **Hibiki** y el pelo corto **Rin** se pueden elegir en ambos sexos. El corte con flequillo de Ran conserva sus nueve colas y se asigna solo a su copia del preset. El peinado Kyuubi original sigue disponible. El preset fuente no se sobrescribe. Tras las pruebas, `python ran_preview.py` genera la vista de los tres cortes con tintes aproximados.
+
+Si Ran ya apareció en una partida, puede conservar los valores de apariencia y habilidades guardados. Para comprobar todos los cambios sin alterar la partida, inicia una nueva de prueba.
+
+## Versión 0.13.0 · El santuario de Ran
+
+El paquete principal reúne la raza, la aldea de Sinoria, Mikoto en The Hub y el Santuario de las Nueve Colas en Hidden Forest. Ran conserva la apariencia del preset aportado y vive sola en la casa amueblada.
+
+Retira **Meitou Kitsune Village** de la lista activa y guarda su carpeta fuera de mods antes de instalar a mano. Los identificadores de la aldea han cambiado. Empieza una partida nueva y conserva una copia de la versión anterior para abrir partidas antiguas. Una partida con ediciones de nivel guardadas puede volver a superponer edificios.
+
+Se distribuyen **MeitouKitsune-0.15.0.zip** y, opcionalmente, **MeitouKitsuneOrigins-0.15.0.zip**.
 
 ## Instalar desde el ZIP
 
 Con el juego cerrado, extraer el ZIP en la carpeta `Kenshi/mods/`. Comprobar que existe `Kenshi/mods/Meitou Kitsune/Meitou Kitsune.mod`. Si se restaura una versión anterior, guardar primero la carpeta instalada fuera de `mods/` para evitar mezclar versiones.
 
-Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir el grupo Kitsune y seleccionar Aki, Yuki, Kaede, Sora o Inari. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
+Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir el grupo Kitsune y seleccionar Aki, Yuki, Kaede, Sora, Inari, Hibiki, Rin o Kyuubi. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
 
 Las mallas se generan localmente a partir de Kenshi. Los rostros usan las poses originales y las orejas humanas quedan reducidas. Las orejas de zorro y la cola comparten la textura y el tinte del peinado. La cola sigue la pelvis en Kenshi clásico y tiene seis segmentos animados en Meitou. Al ocultar el cabello pueden desaparecer ambas piezas. La opción sin peinado puede tener el mismo efecto. El render local aproxima materiales y luces.
 
@@ -29,7 +47,7 @@ Para reconstruir desde esta carpeta con Kenshi instalado, Python con NumPy y Pil
 
 El paquete y su suma SHA-256 se guardan en `artifacts/`. Para generar las vistas previas opcionales, ejecutar `python preview.py` y `python motion.py` después de las pruebas. Para instalar directamente desde el proyecto, ejecutar `python deploy.py` sin extraer el ZIP.
 
-El proyecto usa el lector FCS de MeitouClient y las armaduras de esqueleto de Dorulak para la prueba en Blender. Ninguno es necesario para jugar. El despliegue no cambia mods.cfg.
+El proyecto usa el lector FCS de MeitouClient y las armaduras de esqueleto de Dorulak para la prueba en Blender. Ninguno es necesario para jugar. El despliegue archiva la carpeta de Village y retira su entrada de mods.cfg si existe.
 
 ## Cambios de la versión 0.2
 
@@ -83,7 +101,7 @@ Inari usa el ancho y las comisuras de la boca base, con un relieve suave que def
 
 Monumento decorativo en EXTERIOR. Usa 16 materiales de construcción, 8 placas de hierro y 2 componentes eléctricos. La tecnología inicial estándar lo habilita para cualquier raza. Los inicios personalizados que omitan `_Default Start` pueden requerir un parche. Colócalo en terreno llano dentro de tu base. Fuera de ella puede fundar un puesto. El torii tiene colisiones laterales independientes. El altar y sus peldaños son decorativos.
 
-El modelo editable, las vistas de Blender y dos ZIP separados se generan en `artifacts/`. El segundo ZIP contiene [Sinoria](PUEBLO.md), que requiere el primero y se carga después de él. El despliegue conserva las zonas existentes y comprueba si hay cambios locales en los registros antes de actualizarlos. Los ZIP se generan desde el proyecto y no incluyen ediciones hechas en la instalación.
+[Sinoria](PUEBLO.md) se distribuye en el ZIP principal a partir de la versión 0.13.0.
 
 ## Versión 0.7.1 · Inari
 
@@ -91,13 +109,13 @@ Iris azul grisáceo en ambos motores. Meitou ajusta el tamaño, la apertura y la
 
 ## Versión 0.8.0 · Sinoria
 
-El complemento incorpora el mapa original en Darkfinger, las apariencias fijas, los residentes, el comercio, el reclutamiento y el inicio «Sinoria · Las hojas del norte». Prueba en una partida nueva para que el juego asigne todos los interiores. Para verificar el contenido instalado usa `CHECK_ACTIVE=1 CHECK_INSTALLED=1 TEST_ONLY=1 bash runtime/build.sh`. Mantén ambos mods activos durante esta prueba.
+El mod incorpora el mapa original en Darkfinger, las apariencias fijas, los residentes, el comercio, el reclutamiento y el inicio «Sinoria · Las hojas del norte». Prueba en una partida nueva para que el juego asigne todos los interiores. Para verificar el contenido instalado usa `CHECK_ACTIVE=1 CHECK_INSTALLED=1 TEST_ONLY=1 bash runtime/build.sh`. Mantén Meitou Kitsune activo durante esta prueba.
 
 ## Versión 0.8.1 · Ampliación de Sinoria
 
 La aldea pasa a 71 objetos de mapa. Se retiraron las dos casas hidropónicas antiguas. La Y-House contiene la tienda de ballestas, la segunda Storm House recibe una familia y la torre funciona como guarida shinobi con mercader. Hay también una tienda de prótesis, un almacén general y cuatro artilleros. Consulta [la distribución y las indicaciones para continuar la edición](PUEBLO.md).
 
-El despliegue directo migra únicamente la versión de la zona oeste verificada antes de la limpieza. Si se detectan otras diferencias en los mapas instalados, se detiene para conservar tus ediciones. Antes de sustituir archivos desde un ZIP guarda una copia de la carpeta completa, incluido leveldata.
+El despliegue protege las zonas instaladas si difieren de las del proyecto. Guarda una copia de la carpeta completa antes de sustituir archivos desde un ZIP.
 
 ## Versión 0.9.0 · Las miko de Sinoria
 
@@ -133,7 +151,7 @@ Kaede, Misaki y Chihaya también inician conversaciones. Los gritos de combate y
 
 ### Paquete opcional de orígenes
 
-Instala KenshiOrigins 0.4.6 y activa Meitou Kitsune Origins después de Meitou Kitsune y KenshiOrigins. Meitou Kitsune Village sigue siendo opcional para los orígenes. La versión 0.4.5 de Origins no reconoce el campo `requiredRace`. Los archivos de la aldea y la raza no dependen de Origins.
+Para usar los cinco orígenes en Meitou 0.56.0, instala KenshiOrigins 0.4.8 y activa Meitou Kitsune Origins después de Meitou Kitsune y KenshiOrigins. El mod principal funciona por sí solo. En la creación de personaje elige la raza Kitsune, abre Origin y despliega la lista. Los cinco orígenes de Sinoria aparecen primero entre los orígenes con nombre. También puedes buscar «Sinoria».
 
 En creación, elige la raza Kitsune y busca la etiqueta Kitsune en Origin. Se mantienen los orígenes generales. El paquete añade Miko de las mareas, Guardia de la casa noble, Aprendiz de la forja sellada, Correo de la isla norte y Sombra del torii. Los cinco se pueden asignar al azar a Kitsune. Solo los personajes iniciales reciben objetos. Las asignaciones guardadas se conservan.
 
@@ -144,3 +162,9 @@ El instalador local usa `python deploy.py --origins` para instalar y activar el 
 Mikoto espera a su caravana en The Hub. El juego genera su grupo entre los visitantes de la taberna. El archivo de apariencia procede de `Sinoria/presets/Mikoto.bod2`. Al generar la copia para el juego se quita el origen de jugador. Sus pistas son gratuitas y el reclutamiento cuesta 6.000 cats.
 
 La máscara ceremonial usa el espacio de casco y deja visible el pelo. Solo se genera en el equipo de Christina, Fumika, Koharu y Hotaru. Es transferible y no se vende. Para generar la vista previa, ejecutar `python mask_preview.py` después de compilar.
+
+## Versión 0.12.0 · Kyuubi
+
+En el editor de Meitou, selecciona la raza Kitsune y el último peinado, **Kitsune Kyuubi**. Las nueve colas toman el color del cabello y comparten la cadena de seis huesos que controla el balanceo. El peinado funciona en ambos sexos y queda guardado al exportar el preset. Cambiar de peinado devuelve la cola normal. Los cascos que ocultan el pelo también ocultan las colas.
+
+El registro de peinado `27-Meitou Kitsune.mod` se añade a las opciones del editor y se admite en presets. Se excluye del conjunto de peinados que el juego sortea para los NPC. Esta versión solo cambia el mod base. No coloca personajes adicionales ni modifica Hidden Forest. Para generar la vista previa local tras las pruebas, ejecutar `python kyuubi_preview.py`.

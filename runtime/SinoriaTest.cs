@@ -11,10 +11,20 @@ using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Simulation.Factions;
 
 static class SinoriaTest {
-    const string Dir="mod/Meitou Kitsune Village/";
-    static string Id(int n)=>n+"-Meitou Kitsune Village.mod";
+    const string Dir="mod/Meitou Kitsune/";
+    static string Id(int n)=>SinoriaIds.Id(n);
     public static void Run(GameDatabase db,string game,FcsFile file){
         var town=TownData.From(db.Find(Id(2)));
+        var grove=TownData.From(db.Find(Id(92)));
+        if(grove.Name!="Santuario de las Nueve Colas" || grove.Id==town.Id ||
+           (int)grove.Type!=9 || grove.NumCentrepoints!=1 || grove.Radius!=350 ||
+           grove.Faction!=Id(1) || !grove.IsSecret || !grove.IsPublic ||
+           grove.Residents.Single().Id!=Id(94) || grove.BarSquads.Count!=0)
+            throw new Exception("Hidden Forest shrine definition");
+        var markers=LevelFile.ReadFile(Dir+"leveldata/leveldata.level").Data.Records
+            .SelectMany(r=>r.Instances).Count(i=>i.Target==grove.Id);
+        if(markers!=1)throw new Exception("Duplicate shrine centre");
+        Console.WriteLine($"{grove.Name} OK, radius {grove.Radius}, markers {markers}");
         var start=NewGameStart.From(db.Find(Id(61)));
         if(town.Name!="Sinoria" || town.Residents.Count!=15 || town.BarSquads.Count!=7 ||
            start.Towns.Single().Id!=town.Id || start.Money!=30000 || start.ForceRace.Single().Id!="1-Meitou Kitsune.mod")
@@ -66,6 +76,27 @@ static class SinoriaTest {
             .Select(r=>r.StringId).ToHashSet().SetEquals(new[]{Id(6),Id(79),Id(80),Id(81)}))
             throw new Exception("Ceremonial mask distribution");
         Console.WriteLine("Mikoto OK, The Hub, preset, recruitment, ceremonial mask");
+        var visit=dialogues.SetFor(Id(93),Id(94),false,false,false).For(1).Single();
+        if(visit.Children.Count!=2 || dialogues.Node(Id(1301)).Children.Count!=6 ||
+            dialogues.Node(Id(1302)).Children.Count!=7 || !dialogues.Node(Id(1302)).IsCharacter.SetEquals(new[]{Id(6)}))
+            throw new Exception("Ran dialogue");
+        foreach(var (n,price) in new[]{(1345,100000),(1350,50000)}){
+            var agree=dialogues.Node(Id(n));
+            var recruited=agree.Children.Single();
+            foreach(var node in new[]{agree,recruited})
+                if(!node.Conditions.Any(c=>c.Condition==2 && c.CompareBy==2 && c.Value==price))
+                    throw new Exception("Ran funds");
+            if(!recruited.Effects.Select(e=>e.Action).SequenceEqual(new[]{18,8}) || recruited.Cost!=price)
+                throw new Exception("Ran join and payment");
+        }
+        var abilities=Meitou.Data.Gameplay.Bodies.StatsData.Read(db.Find(Id(95)));
+        if(abilities[25]!=84 || abilities[19]!=84 || abilities[9]!=80 || abilities[2]!=78 || abilities[18]!=82 ||
+           db.Find(Id(93)).GetReferences("stats").Single().TargetStringId!=Id(95))
+            throw new Exception("Ran stats");
+        for(ulong seed=0;seed<256;seed++)
+            if(Meitou.Simulation.Dialogue.Personality.Roll(db,Id(93),Id(1),seed*7193)!=11)
+                throw new Exception("Ran personality");
+        Console.WriteLine("Ran dialogue, Warm/Kind and skills OK");
         foreach(var scene in RoadLine.All){
             var root=dialogues.Node(Id(scene.Id));
             var first=root.Children.Single();
@@ -135,10 +166,10 @@ static class SinoriaTest {
                 if(!worn.Contains(mask) || dressed.Hair==null || !worn.Contains(first+"-Meitou Kitsune.mod") || !worn.Contains((first+1)+"-Meitou Kitsune.mod"))
                     throw new Exception("Missing rendered clothing");
             }
-            foreach(var (person,face) in new[]{(5,12),(6,13),(90,6)}){
+            foreach(var (person,face) in new[]{(5,12),(6,13),(90,6),(93,31)}){
                 var look=CharacterAppearance.Build(db,game,Id(person),new CharacterOptions{Seed=77,Faction=Id(1)});
                 Console.WriteLine($"{look.Head?.Name} hair {look.Hair?.Name} {look.HairColour}");
-                if(look.Head?.StringId!=face+"-Meitou Kitsune.mod" || look.Hair?.StringId!=(person==90?2:14)+"-Meitou Kitsune.mod" ||
+                if(look.Head?.StringId!=face+"-Meitou Kitsune.mod" || look.Hair?.StringId!=(person==90?2:person==93?28:14)+"-Meitou Kitsune.mod" ||
                     !look.Female || (person==6 && look.HairColour.Z<2*look.HairColour.X) || (person==5 && look.HairColour.X<3*look.HairColour.Y)) throw new Exception("NPC appearance");
             }
         }
@@ -160,6 +191,21 @@ static class SinoriaTest {
             interiors.Apply(LevelFile.ReadFile(path).Data,path);
         }
         var layouts=new BuildingLayouts(db,interiors);
+        var sanctuary=LevelFile.ReadFile(Dir+"leveldata/leveldata.level").Data.Records.SelectMany(r=>r.Instances).Single(x=>x.Target==grove.Id);
+        var clearing=LevelFile.ReadFile(Dir+"leveldata/zone.24.14.zone").Data.Records.SelectMany(r=>r.Instances)
+            .Where(p=>Math.Pow(p.Position.X-sanctuary.Position.X,2)+Math.Pow(p.Position.Z-sanctuary.Position.Z,2)<grove.Radius*grove.Radius)
+            .Select(p=>p.Target).OrderBy(x=>x).ToArray();
+        if(!clearing.SequenceEqual(new[]{"15-Meitou Kitsune.mod","4092-TwoStorey.mod","4104-D-TwoStorey.mod"}))
+            throw new Exception("Hidden Forest buildings");
+        var resident=SquadTemplate.From(db.Find(Id(94)));
+        foreach(float multiplier in new[]{.5f,1f,3f})
+            if(SquadFactory.Plan(db,resident,multiplier,10,7).Members.Single().RecordId!=Id(93) ||
+               !db.Find(Id(93)).GetBool("unique") || resident.Buildings.Single().Id!="4092-TwoStorey.mod")
+                throw new Exception("Ran residence");
+        var house=layouts.Find(db.Find(resident.Buildings.Single().Id),resident.LayoutInterior,false);
+        var contentsRan=layouts.Items(house).Select(i=>i.Building.Name).ToArray();
+        Console.WriteLine("Ran furniture: "+string.Join(", ",contentsRan));
+        if(!contentsRan.Any(x=>x.Contains("Bed",StringComparison.OrdinalIgnoreCase)))throw new Exception("No bed for Ran");
         var center=LevelFile.ReadFile(Dir+"leveldata/leveldata.level").Data.Records.SelectMany(r=>r.Instances).Single(x=>x.Target==town.Id);
         var placed=Directory.GetFiles(Dir+"leveldata","*.zone").SelectMany(path=>LevelFile.ReadFile(path).Data.Records)
             .SelectMany(r=>r.Instances).Where(p=>Math.Pow(p.Position.X-center.Position.X,2)+Math.Pow(p.Position.Z-center.Position.Z,2)<town.Radius*town.Radius)

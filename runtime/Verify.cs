@@ -23,14 +23,12 @@ class Verify {
     Meitou.Data.Ogre.OgreMeshReader.ReadFile(folder+"Inari.mesh");
     if(Meitou.Data.Physics.CollisionFile.ReadFile(folder+"Inari.xml").Shapes.Count!=6)
         throw new Exception("Shrine collision");
-    var village=FcsReader.ReadFile("mod/Meitou Kitsune Village/Meitou Kitsune Village.mod");
-    if(db.Find("2-Meitou Kitsune Village.mod")==null)
-    db.Apply(village,"Meitou Kitsune Village.mod");
+    var merged=FcsReader.ReadFile(folder+"Meitou Kitsune.mod");
     Escort.Install(new Harmony("meitou-kitsune-escort-test"));
     RoadTalk.Install(new Harmony("meitou-kitsune-road-test"));
-    SinoriaTest.Run(db,game,village);
-    var shrine=FcsReader.ReadFile(folder+"Meitou Kitsune.mod").Records.Skip(14).Take(4);
-    foreach(var record in village.Records.Concat(shrine))
+    SinoriaTest.Run(db,game,merged);
+    var shrine=merged.Records.Skip(14).Take(4);
+    foreach(var record in merged.Records.Skip(31).Concat(shrine))
         foreach(var link in record.References.Values.SelectMany(x=>x))
             if(db.Find(link.TargetStringId)==null)throw new Exception($"Missing {link.TargetStringId} on {record.Name}");
     Console.WriteLine("Inari OK: initial research, construction, mesh, collision, village references");
@@ -48,9 +46,9 @@ class Verify {
  bool fullAnimationPack=new[]{"Animation - Collection Pack.mod","AnimationOverhaul.mod","Immersive non-combat animations.mod"}.All(mod=>files.Any(f=>f.Trim()==mod));
  var workshop=Directory.GetDirectories(steam+"workshop/content/233860");
  foreach(var name in files.Select(f=>f.Trim()).Where(f=>f.EndsWith(".mod"))){
+     if(name=="Meitou Kitsune Village.mod")continue; // pre-migration config
      var local=Path.Combine(game,"mods",Path.GetFileNameWithoutExtension(name),name);
      var path=name=="Meitou Kitsune.mod" ? "mod/Meitou Kitsune/"+name :
-         name=="Meitou Kitsune Village.mod" ? "mod/Meitou Kitsune Village/"+name :
          File.Exists(local) ? local : workshop.Select(dir=>Path.Combine(dir,name)).Single(File.Exists);
      Console.WriteLine("FCS "+name);
      db.Apply(FcsReader.ReadFile(path),name);

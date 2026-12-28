@@ -1,6 +1,6 @@
 from mesh import *
 from PIL import Image, ImageDraw, ImageFont
-def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
+def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None,profile=None):
  zbuf=np.full((H,width),-1000.)
  img=np.zeros((H,width,3))+np.linspace([36,43,50],[74,78,79],H)[:,None,:]
  co,si=np.cos(angle),np.sin(angle)
@@ -18,8 +18,8 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
        wide_mouth=-.12 if blue else .05,tiltup_eyes=-.10 if blue else .19,
        narrow_eyes=-.23 if blue else .12,wide_cheekbones=-.08 if blue else .17,
        narrow_jaw=.12 if blue else .19,up_chin=.12 if blue else .04)
-   if face in ("Sumire","Hotaru","Akane","Inari"):
-    keyfile="Christina" if robe=="Aoi" else face
+   if face in ("Sumire","Hotaru","Akane","Inari","Ran"):
+    keyfile=("Christina" if robe=="Aoi" else face)
     weights={k:float(w) for k,w in (line.rsplit(' ',1) for line in Path(f"obj/{keyfile}.weights").read_text().splitlines()) if ' ' not in k}
    for key,w in weights.items():
     i=b.find(key.encode()+b'\n')
@@ -31,12 +31,12 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
      j+=22
   tri=np.frombuffer(b[p+6:g],'<u2').reshape(-1,3)
   pts=v[0][:,:3]@rot;norm=v[0][:,3:]@rot
-  pts[:,0]=(width*.32 if height<15 and not robe else width*.5)+scale*pts[:,0];pts[:,1]=H/2-scale*(pts[:,1]-height)
+  pts[:,0]=(width*.32 if height<15 and not robe else width*(.64 if profile=="Pony" else .5))+scale*pts[:,0];pts[:,1]=H/2-scale*(pts[:,1]-height)
   uv=v[1][:,:2] if hair else v[1][:,1:3]
   tex=np.array(Image.open(root/'data/character'/('hair/textures/Texture HairMod_Female03_LO.dds' if hair else f'skins/human_{sex}/human_{sex}_head_diffuse_HI.dds')).convert('RGBA'))
   if face and not hair and not gear:
    path=out/f'{sex}-aoi.dds' if blue else root/f'data/character/skins/human_{sex}/human_{sex}_head_variant3_diffuse_HI.dds'
-   if face in ("Sumire","Hotaru","Akane","Inari"):path=out/f"female-{face.lower()}.dds"
+   if face in ("Sumire","Hotaru","Akane","Inari","Ran"):path=out/f"female-{face.lower()}.dds"
    tex=np.array(Image.open(path).convert('RGBA'))
   if gear:
    uv=v[1][:,-8:-6]
@@ -58,11 +58,11 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
    if hair:
     i=0 if style%2==0 else 2
     keep=colors[:,i+1]>=(120 if i==0 else 20)
-    rgb=np.array({"Inari":[67,104,244] if robe=="Aoi" else [248,222,188],"Sumire":[225,212,239],"Hotaru":[206,203,200],"Akane":[134,68,47]}.get(face,[228,125,66]))*(.32+.78*colors[:,i,None]/255)
+    rgb=np.array({"Pony":[144,63,39],"Short":[207,212,218],"Ran":[229,193,99],"Inari":[67,104,244] if robe=="Aoi" else [248,222,188],"Sumire":[225,212,239],"Hotaru":[206,203,200],"Akane":[134,68,47]}.get(profile or face,[228,125,66]))*(.32+.78*colors[:,i,None]/255)
    else:
     keep=np.ones(len(x),bool)
     rgb=colors[:,:3].astype(float)
-    if not gear and face=="Inari" and not robe:rgb[y>H/2+scale*(height-16.42)]=[61,81,101]
+    if not gear and (face=="Inari" or profile) and not robe:rgb[y>H/2+scale*(height-16.42)]=[61,81,101]
     if not gear and robe:rgb[y>H/2+scale*(height-16.42)]=[202,149,124]
     elif height<16 and not gear:rgb[:]=[100,111,123]
    light=np.clip((w@norm[ids])@[-.47,.65,.59],0,1)

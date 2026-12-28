@@ -4,7 +4,7 @@ var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.11.0",NextId=27};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.15.0",Version=13,NextId=32};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();
@@ -87,16 +87,17 @@ foreach(var (id,name,variant,colour) in new[]{
     (10,"Sumire","_variant6",0xc4ff),
     (11,"Hotaru","_variant3",0xfe26),
     (12,"Akane","_variant5",0xfaab),
-    (13,"Inari","_variant6",0x74f7)}){
+    (13,"Inari","_variant6",0x74f7),
+    (31,"Ran","_variant6",0xfde7)}){
     const string dir="character/skins/human_female/human_female_head";
     string texture="female-"+name.ToLowerInvariant()+".dds";
     Iris.Build(data+dir+variant+"_diffuse_HI.dds",folder+texture,true,(ushort)colour);
     var head=Clone("5348-chareditor.mod",id,name+" female");
-    head.Bools["playable"]=true;
+    head.Bools["playable"]=id!=31;
     head.Filenames["mask map"]="./data/"+dir+"_mask.dds";
     head.Filenames["normal map"]="./data/"+dir+(variant=="_variant5"?variant:"")+"_normal_HI.dds";
     head.Filenames["texture map"]=prefix+texture;
-    race.References["heads female"].Add(new(head.StringId,100,0,0));
+    race.References["heads female"].Add(new(head.StringId,id==31?0:100,0,0));
 }
 World.Shrine(file,prefix);
 foreach(var (index,variant,title) in new[]{(18,"Miko","del santuario"),(21,"Aoi","de la marea azul")}){
@@ -132,6 +133,18 @@ mask.Floats["weather protection amount"]=0;
 mask.Floats["pierce def mult"]=1;
 mask.Ints["weather protection0"]=0;
 mask.Strings["description"]="Las miko de Sinoria la atan a un lado para que el zorro vigile el camino mientras ellas atienden a los vivos. La laca no detiene una hoja.";
+// Preset/editor only. Race.hairs is also the random NPC pool.
+var nine=Clone("2644-clothes_v2.mod",27,"Kitsune Kyuubi");
+nine.Filenames["mesh"]=prefix+"male22.mesh";
+nine.Filenames["mesh female"]=prefix+"female22.mesh";
+// Ran's personal bob stays outside the race pool. The other styles are single-tail.
+foreach(var (id,style,title) in new[]{(28,24,"Ran"),(29,26,"Hibiki"),(30,28,"Rin")}){
+    var cut=Clone("2644-clothes_v2.mod",id,"Kitsune "+title);
+    cut.Filenames["mesh"]=prefix+$"male{style}.mesh";
+    cut.Filenames["mesh female"]=prefix+$"female{style}.mesh";
+    if(id!=28)hairs.Add(new(cut.StringId,100,0,0));
+}
+if(file.Records.Count!=31)throw new InvalidDataException("Core records");
 Sinoria.Build(file);
 var group=new FcsRecord{StringId="24-Meitou Kitsune.mod",Name="Kitsune",RecordType=FcsRecordType.RaceGroup,Flags=16};
 group.References["races"]=[new(race.StringId,0,0,0)];
@@ -139,7 +152,7 @@ file.Records.Add(group);
 var path=folder+mod+".mod";
 FcsWriter.WriteFile(file,path);
 var check=FcsReader.ReadFile(path);
-if(check.Records.Count!=27 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
+if(check.Records.Count!=file.Records.Count || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
 foreach(var r in check.Records){
     Console.WriteLine(r);
     foreach(var f in r.Filenames.Values.Where(f=>f.StartsWith(prefix)))

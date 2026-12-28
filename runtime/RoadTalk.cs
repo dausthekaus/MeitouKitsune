@@ -14,7 +14,6 @@ namespace MeitouKitsune;
 
 public sealed class RoadTalk
 {
-    const string Mod="-Meitou Kitsune Village.mod";
     static readonly ConditionalWeakTable<World,RoadTalk> states=new();
     static MethodInfo start;
     static Func<DialogueSystem,CharacterId,bool> talking;
@@ -58,14 +57,14 @@ public sealed class RoadTalk
         awake(w.Characters,slot) && !talking(system,w.Characters.IdOf(slot));
 
     static bool Say(DialogueSystem system,World w,PopulationData data,int speaker,CharacterId partner,int rootId){
-        if(data.Dialogue.Node(rootId+Mod) is not {} root)return false;
+        if(data.Dialogue.Node(SinoriaIds.Id(rootId)) is not {} root)return false;
         object[] args={w,w.Characters.IdOf(speaker),partner,root,0,true,false,true};
         if(start.GetParameters().Length==9)Array.Resize(ref args,9);
         return (bool)start.Invoke(system,args);
     }
 
     static int Member(CharacterCold c)=>c?.RecordId switch {
-        "6"+Mod=>6,"30"+Mod=>30,"31"+Mod=>31,"32"+Mod=>32,_=>0
+        SinoriaIds.Christina=>6,SinoriaIds.Kaede=>30,SinoriaIds.Misaki=>31,SinoriaIds.Chihaya=>32,_=>0
     };
     static readonly int[] companions={6,30,31,32};
     int fallen;
@@ -129,7 +128,7 @@ public sealed class RoadTalk
         for(int i=0;i<t.HighWater;i++){
             if(t.Cold(i) is not {} c || Member(c)==0 || !Free(system,w,i,c))continue;
             if(Member(c)!=6 && (!c.IsPlayer || slots[6]>=0))continue;
-            bool own=w.Players.StartId=="61"+Mod;
+            bool own=w.Players.StartId==SinoriaIds.Id(61);
             if(!c.IsPlayer && own)return;
             var pos=t.Next[i].Position;
             int site=data.TownAt(pos);
@@ -156,9 +155,9 @@ public sealed class RoadTalk
                     for(int j=0;j<t.HighWater;j++){
                         if(speaker==j || t.Cold(j) is not {IsPlayer:true} other || (c.IsPlayer && c.SquadId!=other.SquadId))continue;
                         if(line.Partner==0){
-                            if(other.RecordId is "6"+Mod or "30"+Mod or "31"+Mod or "32"+Mod ||
+                            if(other.RecordId is SinoriaIds.Christina or SinoriaIds.Kaede or SinoriaIds.Misaki or SinoriaIds.Chihaya ||
                                SquadRegistry.IsAnimal(other) || AggroSystem.IsEnemy(data.Relations,c.Faction,other.Faction))continue;
-                        }else if(other.RecordId!=line.Partner+Mod)continue;
+                        }else if(other.RecordId!=SinoriaIds.Id(line.Partner))continue;
                         float distance=Vector3.DistanceSquared(at,t.Next[j].Position);
                         if(distance<best && Math.Abs(at.Y-t.Next[j].Position.Y)<22 && Free(system,w,j,other)){
                             best=distance;partner=j;

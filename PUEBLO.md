@@ -4,7 +4,7 @@ Los antepasados de los Custodios de Sinoria cruzaron el mar desde otra isla al n
 
 ## Cómo jugar
 
-Activa **Meitou Kitsune** y después **Meitou Kitsune Village**. La aldea está en Darkfinger, junto al santuario que colocaste. Prueba primero en una partida nueva. Si la aldea ya estaba poblada en una partida anterior, sus edificios y habitantes pueden conservar el estado guardado. Haz una copia antes de probar una importación.
+Activa **Meitou Kitsune**. La aldea está en Darkfinger, junto al santuario que colocaste. Prueba primero en una partida nueva. Si la aldea ya estaba poblada en una partida anterior, sus edificios y habitantes pueden conservar el estado guardado. Haz una copia antes de probar una importación.
 
 - **Sinoria · Las hojas del norte** empieza en la aldea con Christina Di Inari, Kaede, Misaki y Chihaya. El grupo recibe 30.000 cats y empieza con relación +35 con los Custodios.
 - En otro inicio puedes buscar a Christina entre los viajeros de la taberna. Al reclutarla en Meitou se unen también las guardias de su escolta que sigan vivas y en su grupo. Deja cuatro plazas libres en tu facción si viajan juntas. Saki, Kenji, Nao, Hotaru, Kanna y Souta son reclutas comunes con nombres fijos y sin coste.
@@ -41,10 +41,10 @@ Para continuar editando, entra desde una partida nueva. Una partida en la que us
 
 ## Cómo editar el pueblo
 
-1. Guarda una copia de la carpeta instalada completa fuera de `mods`. En FCS marca **Meitou Kitsune Village** como activo y carga sus dependencias. En **TOWN** busca Sinoria. Conserva el identificador del pueblo que usa el mapa.
+1. Guarda una copia de la carpeta instalada completa fuera de `mods`. En FCS marca **Meitou Kitsune** como activo y carga sus dependencias. En **TOWN** busca Sinoria. Conserva el identificador del pueblo que usa el mapa.
 2. Para añadir vecinos crea un **CHARACTER** y un **SQUAD_TEMPLATE**. Asigna la facción, los miembros y un paquete de IA. Añade el grupo a `residents` en el pueblo para una casa o a `bar squads` para viajeros. Para una vivienda elige un tipo de edificio existente y un `layout interior` compatible. Cambiar un interior vanilla compartido puede afectar a otras ciudades.
-3. Para ampliar el mapa usa Shift+F12 en Kenshi clásico, con el complemento como destino. Construye desde **Buildings** dentro del radio ya colocado. Guarda con **Save Mod**. No añadas un segundo marcador. Comprueba el acceso y vuelve a probar desde una partida nueva.
-4. En el proyecto, `Sinoria.cs` genera los registros y los cuerpos. `Sinoria/leveldata/` conserva las zonas originales. Si editas el mapa instalado, incorpora esos archivos al proyecto antes de crear otro paquete y revisa la lista de zonas de `package.py` y `deploy.py`. Si editas registros directamente en FCS, conserva el .mod por separado y traslada los cambios al generador. El ZIP se crea desde el proyecto.
+3. Para ampliar el mapa usa Shift+F12 en Kenshi clásico, con Meitou Kitsune como destino. Construye desde **Buildings** dentro del radio ya colocado. Guarda con **Save Mod**. No añadas un segundo marcador. Comprueba el acceso y vuelve a probar desde una partida nueva.
+4. En el proyecto, `Sinoria.cs` genera los registros y los cuerpos. `Sinoria/leveldata/` conserva las zonas originales. Si editas el mapa instalado, incorpora esos archivos al proyecto antes de crear otro paquete y comprueba que las zonas nuevas estén en `Sinoria/leveldata/`. Si editas registros directamente en FCS, conserva el .mod por separado y traslada los cambios al generador. El ZIP se crea desde el proyecto.
 
 ## La bienvenida a los nuestros · 0.9.0
 
@@ -77,3 +77,17 @@ Los seis reclutas comunes son Saki, Kenji, Nao, Hotaru, Kanna y Souta. Hotaru es
 En The Hub, busca a Mikoto entre los viajeros de la taberna. Puedes preguntarle por su hogar, la ruta y las señales del santuario. No hace falta contratarla para obtener las pistas. Si tienes una plaza y 6.000 cats, puedes pagar su deuda y llevarla contigo. Es única e independiente de los seis reclutas de Sinoria.
 
 Christina, Fumika, Koharu y Hotaru reciben la máscara de Sinoria al generarse. Las partidas que ya guardaron el equipo de estos personajes o la población de The Hub pueden conservar su estado anterior. Prueba en una partida nueva antes de considerar una importación.
+
+## Santuario de las Nueve Colas · 0.13.0
+
+En Hidden Forest, el punto de interés secreto `10092-Meitou Kitsune.mod` pertenece a los Custodios de Sinoria. El marcador está colocado. La zona 24.14 conserva el Santuario de Inari, la Small Shack y la Watchtower. No añadas otro centro.
+
+Ran es la única residente. Su casa recibe visitas durante el día y usa el interior de Kenshi `Residential Small`, con dos camas, un cofre, una mesa, tres taburetes, alfombras, estanterías y luces. La torre permanece sin guarnición. El generador usa `Sinoria/presets/Ran.bod2` y retira la asignación de Origins de la copia instalada. El preset original conserva todos sus campos.
+
+Los registros de la antigua aldea usan ahora el identificador local más 10.000 en Meitou Kitsune. La raíz de Sinoria es 10002, Ran es 10093 y su hogar es 10094. La partida de construcción puede conservar un marcador anterior, así que comprueba el mapa en una partida nueva.
+
+## Ran · 0.15.0
+
+Ran tiene personalidad Warm/Kind. Sus valores base son defensa 84, katanas 84, destreza 82, ataque 78, medicina 80, esquiva 72, dureza 74, artes marciales 68 y fuerza 62. Reclutarla cuesta 100.000 cats. En Meitou, la línea 11342 ofrece el precio de 50.000 si habla Christina o si está viva en la misma escuadra y a 180 unidades o menos de Ran. El saludo privado sigue reservado a Christina.
+
+En Meitou, el filtro de la línea 11302 comprueba que hablen Ran y Christina, con Christina bajo control del jugador. El saludo general funciona por FCS. El diálogo privado usa el complemento de Meitou. El rostro 31 parte de Sumire con ojos ámbar y los ajustes del preset. El peinado 28 es exclusivo de Ran.

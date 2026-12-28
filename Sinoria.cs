@@ -2,9 +2,9 @@ using Meitou.Data.Fcs;
 using static Meitou.Data.Fcs.FcsRecordType;
 
 static class Sinoria {
-    const string Mod="Meitou Kitsune Village", Dir="mod/"+Mod+"/", RaceId="1-Meitou Kitsune.mod";
+    const string Mod="Meitou Kitsune", Dir="mod/"+Mod+"/", RaceId="1-Meitou Kitsune.mod";
     const string Katana="476-gamedata.base", Edge="1070-gamedata.base", Med="1359-gamedata.base", Food="42337-changes_otto.mod";
-    static string Id(int n)=>$"{n}-{Mod}.mod";
+    static string Id(int n)=>SinoriaIds.Id(n);
     static void Link(FcsRecord r,string key,string target,int count=0,int weight=0,int extra=0){
         if(!r.References.TryGetValue(key,out var list)) r.References[key]=list=[];
         list.Add(new(target,count,weight,extra));
@@ -29,17 +29,14 @@ static class Sinoria {
         person.Filenames["body"]="./mods/"+Mod+"/"+name+".bod2";
     }
 
-    public static void Build(FcsFile parent){
+    public static void Build(FcsFile file){
         Directory.CreateDirectory(Dir+"leveldata");
         foreach(var f in Directory.GetFiles("Sinoria/leveldata"))
             File.Copy(f,Dir+"leveldata/"+Path.GetFileName(f),true);
-        var file=new FcsFile{Author="Meitou",Description="Sinoria · Las hojas del norte · 0.11.0",Version=9};
-        file.Dependencies.AddRange(parent.Dependencies);
-        file.Dependencies.Add("Meitou Kitsune.mod");
         FcsRecord Add(int index,FcsRecordType type,string name){
             var r=new FcsRecord{StringId=Id(index),RecordType=type,Flags=16,Name=name};
             file.Records.Add(r);
-            file.NextId=Math.Max(file.NextId,index+1);
+            file.NextId=Math.Max(file.NextId,SinoriaIds.Offset+index+1);
             return r;
         }
         var faction=Add(1,Faction,"Custodios de Sinoria");
@@ -66,6 +63,17 @@ static class Sinoria {
         town.Floats["no-foliage range"]=100;
         town.Strings["unexplored name"]="Aldea";
         Link(town,"faction",faction.StringId);
+
+        // The single centre and its buildings were placed in Hidden Forest.
+        var grove=Add(92,Town,"Santuario de las Nueve Colas");
+        grove.Ints["type"]=9; // Point of interest
+        grove.Ints["num centrepoints"]=1;
+        grove.Floats["town radius mult"]=.8f; // 350 units
+        grove.Floats["no-foliage range"]=45;
+        grove.Bools["is secret"]=true;
+        grove.Bools["is public"]=true;
+        grove.Strings["unexplored name"]="Claro del bosque";
+        Link(grove,"faction",faction.StringId);
 
         // Each conversation has a reserved ID range so edits cannot renumber other trees.
         FcsRecord Talk(int n,string title,string speech,bool hire=false){
@@ -192,7 +200,7 @@ static class Sinoria {
         FcsRecord Person(int n,string name,bool woman,int role,int skill,int talk,string coat="2154-gamedata.base"){
             var r=Add(n,Character,name);
             r.Bools["named"]=false;
-            r.Bools["unique"]=n is 5 or 6 or 30 or 31 or 32 or 90;
+            r.Bools["unique"]=n is 5 or 6 or 30 or 31 or 32 or 90 or 93;
             r.Bools["is trader"]=role==3;
             r.Ints["female chance"]=woman?100:0;
             r.Ints["NPC class"]=role;
@@ -220,7 +228,7 @@ static class Sinoria {
         kiria.Floats["faction importance"]=1;
         Body(kiria,"Kiria",12,14,1,87,76);
         var christina=Person(6,"Christina Di Inari",true,9,20,160);
-        var kind=Add(600,Personality,"Christina · Warm/Kind");
+        var kind=Add(600,Personality,"Christina y Ran · Warm/Kind");
         kind.Ints["tags always0"]=11;
         Link(christina,"personality",kind.StringId);
         var preset=FcsReader.ReadFile("Sinoria/presets/Christina.bod2");
@@ -357,13 +365,13 @@ static class Sinoria {
             foreach(int member in people.Skip(1)) Link(r,"squad",Id(member),1);
             return r;
         }
-        void Home(FcsRecord group,string building,string layout,int designation,int priority,bool open,string? stock=null,int funds=0,int quantity=1){
+        void Home(FcsRecord group,string building,string layout,int designation,int priority,bool open,string? stock=null,int funds=0,int quantity=1,FcsRecord? site=null){
             group.Bools["public day"]=open;
             group.Ints["building designation"]=designation;
             group.Strings["building name"]=group.Name;
             group.Strings["layout interior"]=layout;
             Link(group,"building",building);
-            Link(town,"residents",group.StringId,quantity,priority);
+            Link(site??town,"residents",group.StringId,quantity,priority);
             if(stock!=null){
                 Link(group,"vendors",stock,100);
                 group.Ints["vendors fill total amount"]=funds>0?60:15;
@@ -382,6 +390,87 @@ static class Sinoria {
         Home(Group(44,"Forja de las Mareas","2824-gamedata.base",7,25,26),"4014-TwoStorey.mod","Weapon Shop",1,5,true,blades.StringId,100000);
         Home(Group(45,"Clínica de Chiyo","14472-rebirth.mod",9,28),"3384-TwoStorey.mod","Hospital",4,4,true,clinic.StringId,40000);
         const string shack="4092-TwoStorey.mod";
+        var welcome=Talk(1300,"Ran · Un sitio junto al fuego","Pasa. Deja las botas junto al fuego, que hay barro hasta en las hebillas. ¿Quieres té? El primer cuenco suele saber un poco a humo.");
+        welcome.Strings["text1"]="Has llegado justo a tiempo. Iba a guardar el arroz. Acerca ese taburete, que la pata corta va del lado de la pared.";
+        var ranRoot=file.Records.Single(r=>r.StringId==Id(1300));
+        var familiar=Line(ranRoot,1302,"Christina Di Inari. ¿Cuántas veces te he dicho que no cruces ese puente cuando llueve? ...Ven aquí, pequeña. Déjame verte.");
+        // Vanilla checks the NPC for "is character", so the private branch stays closed
+        // unless Meitou verifies the actual player character in Escort.RanVisit.
+        Link(familiar,"is character",Id(6));
+        familiar.Ints["score bonus"]=100;
+        var boots=Line(Line(familiar,1303,"¿Cómo sabías que era yo?",true),1304,"Por los pasos. Tres ligeros y uno arrastrando el pie. De niña caminabas así cuando escondías algo en la bota.");
+        Line(Line(boots,1305,"Esta vez es una piedra.",true),1306,"La última vez también. Y a la piedra le salieron patas y se comió todas mis hojas de té.");
+        Line(Line(boots,1307,"Te he traído un regalo.",true),1308,"Ay, Christina. Si vuelve a ser un cangrejo, esta vez le buscas casa tú.");
+        var fear=Line(Line(familiar,1309,"Ran... ¿y si Kiria tenía razón y no estoy preparada?",true),1310,"La noche antes de zarpar, Kiria me pidió que le enseñara a hacer un nudo. Lo había hecho mil veces. Solo quería que le sostuviera las manos un rato.");
+        Line(Line(fear,1311,"Nunca me contó eso.",true),1312,"Me hizo prometer que guardaría el secreto. Y aquí me tienes, traicionando a la matriarca por una taza de té.");
+        Line(Line(fear,1313,"¿Puedes quedarte conmigo un rato?",true),1314,"Dame las manos, pequeña. Tenemos toda la tarde.");
+        Line(Line(familiar,1315,"Las chicas siguen llamándome «mi señora».",true),1316,"Kaede te llama así cuando se enfada. Misaki, cuando te va a coser una herida. Si te lo dice Chihaya, revisa la bolsa.");
+        Line(Line(familiar,1317,"Tenía ganas de verte. Eso es todo.",true),1318,"Pues has venido al sitio justo. Hoy puedes dejar que otra persona se preocupe por la cena.");
+
+        var tails=Line(Line(welcome,1320,"Perdona que mire. ¿Son nueve?",true),1321,"Nueve. Puedes contarlas, pero procura no pisar la de la izquierda. Hay alguien durmiendo debajo.");
+        Line(Line(tails,1322,"¿Quién?",true),1323,"Una gatita que se cree dueña del santuario. Tiene dos colas, una oreja mellada y una opinión muy firme sobre a qué hora se cena.");
+        Line(Line(tails,1324,"¿Y cómo haces para dormir?",true),1325,"En invierno, estupendamente. En verano me levanto antes de que salga el sol y voy a tumbarme sobre las losas frías.");
+        var blade=Line(Line(welcome,1326,"¿No te da miedo vivir sola entre caníbales?",true),1327,"¿Ves esas seis lanzas que sostienen el alero? Llegaron juntas una mañana. Por suerte, sus dueños corrieron más deprisa de lo que yo quería perseguirlos.");
+        Line(Line(blade,1328,"¿Podrías enseñarme a luchar así?",true),1329,"Afloja el pulgar. Así. Si aprietas tanto la empuñadura, hasta yo puedo ver cuándo vas a cortar. Ahora prueba otra vez, despacio.");
+        Line(Line(blade,1330,"¿Por qué los dejaste ir?",true),1331,"Había un herido en el camino. Tenía las dos manos ocupadas sujetándole la tripa. Aún me escribe de vez en cuando.");
+        var tea=Line(Line(welcome,1332,"¿Por qué hay un cuenco al otro lado de la puerta?",true),1333,"Una vieja amiga tiene la costumbre de aparecer justo donde termina una cosa y empieza otra. Entre el bosque y el claro. Entre la noche y el día.");
+        Line(Line(tea,1334,"¿Y entre la casa y el camino?",true),1335,"Exacto. Aunque últimamente sospecho que lo que la trae hasta aquí es el olor del tofu frito.");
+        Line(Line(welcome,1336,"¿Conoces Sinoria?",true),1337,"Conozco el sonido de cada martillo de su forja. Busca Darkfinger, al norte. Si vas a ver a Kiria, dile que su tetera sigue aquí y que tendrá que venir a buscarla.");
+        var travel=Line(welcome,1340,"¿Te vendrías de viaje con nosotros?",true);
+        var regular=Line(travel,1341,"Me gustaría. Tendría que dejar pagados los víveres y el cuidado del santuario. Con 100.000 cats podría irme hoy mismo.");
+        var reduced=Line(travel,1342,"¿Con Christina por el camino? Kiria y yo acordamos pagar a medias si llegaba este día. Con 50.000 cats basta. Y de la cena me encargo yo.");
+        Link(reduced,"is character",Id(6));
+        reduced.Ints["score bonus"]=100;
+        var ranFunds=Add(1343,DialogAction,"DIALOG_ACTION");
+        ranFunds.Ints["condition name"]=2;
+        ranFunds.Ints["compare by"]=2;
+        ranFunds.Ints["who"]=0;
+        ranFunds.Ints["tag"]=-1;
+        var ranFee=Add(1344,DialogAction,"DIALOG_ACTION");
+        ranFee.Ints["action name"]=8;
+        foreach(var (proposal,n,cost,label) in new[]{(regular,1345,100000,"100.000"),(reduced,1350,50000,"50.000")}){
+            var agree=Line(proposal,n,$"Aquí tienes los {label} cats. Vamos.",true);
+            var hired=Line(agree,n+1,"Dame un momento para apagar el fuego. ...Ya está. ¿Quién lleva el mapa?",false,18);
+            foreach(var node in new[]{agree,hired})Link(node,"conditions",ranFunds.StringId,cost);
+            Link(hired,"effects",ranFee.StringId,cost);
+            Line(proposal,n+3,"Volveré en otro momento.",true);
+        }
+        Line(Line(welcome,1338,"Gracias por el té. Debo irme.",true),1339,"Espera. Llevas una correa de la mochila torcida. ...Ya está. Que el camino te trate bien.");
+        Link(familiar,"lines",Id(1320));
+        Link(familiar,"lines",Id(1340));
+        Link(familiar,"lines",Id(1338));
+
+        var ran=Person(93,"Ran",true,4,78,1300,"2189-gamedata.base");
+        Link(ran,"personality",kind.StringId);
+        Skills(ran,95,("attack",78),("defence",84),("katana",84),("dexterity",82),
+            ("strength",62),("toughness2",74),("athletics",76),("dodge",72),("unarmed",68),
+            ("medic",80),("perception",80),("cooking",85),("science",80));
+        ran.Ints["strength"]=62;
+        ran.Ints["stealth stats"]=70;
+        var ranBody=FcsReader.ReadFile("Sinoria/presets/Ran.bod2");
+        var look=ranBody.Records.Single();
+        look.Ints.Remove("kenshiorigins:origin");
+        // Refine only Ran's installed preset, on top of Sumire's shared pose weights.
+        look.Floats["inari_smile"]=.76f;
+        look.Floats["tiltup_brow"]=.53f;
+        look.Floats["narrow_eyes"]=.35f;
+        look.Floats["big_eyes"]=-.16f;
+        look.Floats["tiltup_eyes"]=-.18f;
+        look.Floats["high_brows"]=.04f;
+        look.Floats["wide_cheeks"]=.11f;
+        look.Floats["wide_mouth"]=-.04f;
+        look.Floats["big_mouth"]=-.08f;
+        look.Floats["underbite"]=.04f;
+        look.Floats["up_chin"]=-.14f;
+        look.Floats["narrow_jaw"]=-.10f;
+        if(!look.Bools["sex female"] || look.Strings["hair style"]!="27-Meitou Kitsune.mod" ||
+            look.References["race"].Single().TargetStringId!=RaceId)throw new InvalidDataException("Ran preset");
+        look.Strings["head"]="31-Meitou Kitsune.mod";
+        look.Strings["hair style"]="28-Meitou Kitsune.mod";
+        FcsWriter.WriteFile(ranBody,Dir+"Ran.bod2");
+        ran.Filenames["body"]="./mods/"+Mod+"/Ran.bod2";
+        Home(Group(94,"Casa de Ran","3107-gamedata.base",93),shack,"Residential Small",9,5,true,
+            "42076-rebirth.mod",site:grove);
         Home(Group(46,"Central eléctrica","3107-gamedata.base",14),shack,"Power Station",6,5,false,"42080-rebirth.mod");
         Home(Group(78,"Casa de las miko","3107-gamedata.base",79,80),shack,"Residential Small",9,1,false,"42076-rebirth.mod");
         Home(Group(47,"Casa del Sauce","3107-gamedata.base",10,11),shack,"Residential Small",9,2,false,"42076-rebirth.mod");
@@ -496,6 +585,6 @@ static class Sinoria {
             line.Strings["text1"]=alert.B;
         }
         if(file.Records.DistinctBy(r=>r.StringId).Count()!=file.Records.Count) throw new InvalidDataException("Duplicate Sinoria ID");
-        FcsWriter.WriteFile(file,Dir+Mod+".mod");
+
     }
 }

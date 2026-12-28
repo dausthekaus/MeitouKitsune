@@ -59,6 +59,8 @@ def face(sex):
 
 def unit(v):return v/np.linalg.norm(v)
 def model(sex,style):
+ nine=style in (22,24)
+ if style==22:style=18
  pos=[];uv=[];bones=[];faces=[]
  def loft(rings,bone,flip=False):
 
@@ -119,27 +121,93 @@ def model(sex,style):
      r=(.122+.024*np.cos(k))*np.interp(t,[0,.14,.54,.86,1],[.2,1,.93,.55,.015])
      rings.append([([side*x+r*np.cos(q),h,z+1.21*r*np.sin(q)],(.13+.095*q,.14+.43*t)) for q in np.linspace(0,2*np.pi,11)])
     loft(rings,14)
+ if style in (24,26,28):
+  # Elliptical strands swept along cubic curves. The moving frame keeps
+  # the UVs parallel with the lock even where the ponytail doubles back.
+  def lock(points,width,depth,bone=21,steps=14,axis=(1,0,0)):
+   pts=np.array(points,dtype=float)
+   pts[:,1]+=.18 if sex=='male' else 0
+   def curve(t):
+    v=1-t
+    return np.array([v**3,3*t*v*v,3*t*t*v,t**3])@pts
+   rings=[]
+   a=np.array(axis,float)
+   for t in np.linspace(0,1,steps):
+    d=unit(curve(t+.001)-curve(t-.001))
+    c=unit(np.cross(d,a));a=np.cross(c,d)
+    r=np.interp(t,[0,.24,.57,.84,1],[.36,1,.93,.52,.022])
+    rings.append([(curve(t)+r*(a*width*np.cos(q)+c*depth*np.sin(q)),(.16+.104*q,.12+.45*t)) for q in np.linspace(0,2*np.pi,11)])
+   loft(rings,bone)
+  if style==24:
+   # Soft bob, turned-out ends at the jaw and an off-centre fringe.
+   for sign in (-1,1):
+    for k in range(10):
+     q=.76+.244*k
+     x,z=sign*np.sin(q),np.cos(q)
+     h=16.75+.16*np.cos(2.4*k+.8*sign)
+     lock([(.54*x,19.11,.63*z), (1.03*x,18.72,1.17*z),
+           (1.08*x,17.08,1.22*z), (1.32*x,h,1.41*z+.16)],.215,.128,axis=(z,0,-x))
+    for k in range(3):
+     lock([(.42*sign,19,.6),(.87*sign,18.64,1.04),
+           ((.82+.11*k)*sign,17.25,.9-.15*k),((.73+.12*k)*sign,16.96-.14*k,.69-.2*k)],.135,.082)
+   for k in range(9):
+    x=(k-4)*.17
+    h=18.48+.102*np.cos(2.7*k)-.21*abs(x)+.19*x
+    lock([(-.38+x*.54,19.22,.43),(-.21+x*.79,19.05,1.19-.3*x*x),
+          (x-.14,18.71,1.37-.49*x*x),(x+.12,h,1.29-.67*x*x)],.159,.071)
+  elif style==26:
+   # Gathered at the crown; arch away from the ears, fall over the spine.
+   for i in range(16):
+    q=i*np.pi/8
+    x,z=np.sin(q),np.cos(q)
+    lock([(.12*x,18.86,-.97),(.75*x,20.02+.4*z,-2.44),
+          (.41+.52*x,15.45,-2.14+.64*z),
+          (-.45+.44*x,13.04+.54*z+.15*np.sin(i*2),-2.89+.48*z)],.198,.18,14,30)
+   for sign in (-1,1):
+    lock([(.39*sign,19,.64),(.88*sign,18.74,.94),
+          (.97*sign,17.05,.68),(.80*sign,16.69,.97)],.103,.082)
+    # Layers swept behind the temple meet the gathered base.
+    for k in range(6):
+     lock([(.64*sign,18.88,.61), (1.08*sign,18.16-.136*k,.57-.11*k),
+           (1.08*sign,17.95-.127*k,-.91),(.17*sign,18.85,-1.13)],.148,.122,axis=(0,1,0))
+  else:
+   # Broken outline around the nape, cropped sideburns and swept bangs.
+   for k in range(21):
+    q=1.02+k*.21
+    x,z=np.sin(q),np.cos(q)
+    lock([(.71*x,18.99,.82*z),(.94*x,18.42,1.1*z),
+          (.99*x,18.04,1.15*z), (1.08*x,17.65+.21*np.sin(k*4),1.21*z)],.14,.095,axis=(z,0,-x))
+   for k in range(7):
+    x=(k-3)*.19
+    lock([(.32+x*.55,19.29,.29),(.2+x,19.17,.89-.32*x*x),
+          (x-.12,18.96,1.25-.48*x*x),(x-.27,18.67+.1*np.sin(k*2),1.23-.68*(x-.27)**2)],.14,.091)
  # Curved brush with an upswept tip and overlapping tapered guard locks.
- def path(t):
-  return np.array([-.06+1.85*t*t,10.18-4.15*np.sin(2.48*t)+.24*np.sin(2*np.pi*t),-1.03-9.55*t])
- def frame(t):
-  d=unit(path(t+.001)-path(t-.001));a=unit(np.cross(d,[0,1,0]))
-  return a,np.cross(d,a)
- def radius(t):return np.interp(t,[0,.13,.32,.53,.72,.89,.98,1],[.32,.59,.94,1.18,1.09,.62,.15,.005])
- rings=[]
- for t in np.linspace(0,1,41):
-  a,c=frame(t);ring=[]
-  for q in np.linspace(0,np.pi*2,33):
-   r=radius(t)*(1+.035*np.sin(8*q+6*t))
-   ring.append((path(t)+r*(a*np.cos(q)+c*1.12*np.sin(q)),(.08+.84*q/(2*np.pi),.12+.39*np.sin(np.pi*t))))
-  rings.append(ring)
- loft(rings,1)
- for i,t in enumerate(np.linspace(.18,.81,7)):
-  a,c=frame(t)
-  for q in np.arange(10)*.62831853+i*1.73:
-   v=a*np.cos(q)+1.12*c*np.sin(q)
-   end=t+.139+.024*np.sin(q*3)
-   tuft(path(t)+v*radius(t)*.75,path(end)+v*(radius(end)+.24),.32*radius(t),1)
+ for lane in (range(-4,5) if nine else [0]):
+  def path(t):
+   if nine:
+    # Spread from one root. Curl each tip at a slightly different angle.
+    angle=lane*.555 + .18*np.sin(4*t+lane*.72)*t
+    reach=(8.55-.32*abs(lane))*t*abs(t)**.14
+    return np.array([-.06+reach*np.sin(angle),10.18+reach*np.cos(angle)-1.24*np.sin(np.pi*t),-1.03-9.55*t])
+   return np.array([-.06+1.85*t*t,10.18-4.15*np.sin(2.48*t)+.24*np.sin(2*np.pi*t),-1.03-9.55*t])
+  def frame(t):
+   d=unit(path(t+.001)-path(t-.001));a=unit(np.cross(d,[0,1,0]))
+   return a,np.cross(d,a)
+  def radius(t):return np.interp(t,[0,.13,.32,.53,.72,.89,.98,1],[.32,.59,.94,1.18,1.09,.62,.15,.005])
+  rings=[]
+  for t in np.linspace(0,1,29 if nine else 41):
+   a,c=frame(t);ring=[]
+   for q in np.linspace(0,np.pi*2,17 if nine else 33):
+    r=radius(t)*(.93 if nine else 1)*(1+.035*np.sin(8*q+6*t))
+    ring.append((path(t)+r*(a*np.cos(q)+c*1.12*np.sin(q)),(.08+.84*q/(2*np.pi),.12+.39*np.sin(np.pi*t))))
+   rings.append(ring)
+  loft(rings,1)
+  for i,t in enumerate(np.linspace(.32,.81,4 if nine else 7)):
+   a,c=frame(t)
+   for q in np.arange(6 if nine else 10)*(np.pi/3 if nine else .62831853)+i*1.73:
+    v=a*np.cos(q)+1.12*c*np.sin(q)
+    end=t+.139+.024*np.sin(q*3)
+    tuft(path(t)+v*radius(t)*.75,path(end)+v*(radius(end)+(.035 if nine else .24)),(.24 if nine else .32)*radius(t),1)
  xyz=np.asarray(pos);f=np.asarray(faces);norm=np.zeros_like(xyz)
  l,m,r=xyz[f].transpose(1,0,2)
  for col in f.T:np.add.at(norm,col,np.cross(m-l,r-l))
@@ -151,6 +219,20 @@ def chunk(t,payload):return s.pack('<HI',t,len(payload)+6)+payload
 def hair(sex,style,modeldata):
  b=(root/f'data/character/hair/meshes/Haircut_{sex.title()}{16+style%2}.mesh').read_bytes()
  a,u,p,g,e,v=read(b)
+ if style in (24,26,28):
+  v[0]=v[0].copy()
+  x,y,z=v[0][:,:3].T
+  cut=18.63+(.18 if sex=='male' else 0)
+  lower=np.maximum(0,cut-y)
+  if style==24:
+   y+=.34*lower
+  else:
+   # Shorten the vanilla curtain, leaving a fitted scalp beneath the locks.
+   r=np.clip(lower/1.5,0,1)
+   x*=1-.07*r
+   z*=1-.10*r
+   y+=lower*(.61 if style==28 else .52)
+   if style==28:y+=r*.09*np.sin(12*x+4*z)
  if style==19:
   # Feather the blunt back edge of the original cut into the longer layers.
   v[0]=v[0].copy()
@@ -189,7 +271,7 @@ def hair(sex,style,modeldata):
 if __name__=='__main__':
  for sex in ['male','female']:
   face(sex)
-  for style in range(16,21):hair(sex,style,model(sex,style))
+  for style in (*range(16,21),22,24,26,28):hair(sex,style,model(sex,style))
  import xml.etree.ElementTree as ET
  editor=ET.parse(root/'data/editor/editor_data_human.xml')
  # Ranges relative to the new neutral face.

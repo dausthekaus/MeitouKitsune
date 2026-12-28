@@ -1,6 +1,6 @@
 {
   "id": "meitou-kitsune",
-  "version": "0.11.0",
+  "version": "0.15.0",
   "apiVersion": 2,
   "gameVersion": ">=0.47.0",
   "assemblies": ["KitsuneTraits.dll"],

@@ -11,8 +11,8 @@ public sealed class Traits : IMod
         if (context.Data.Find(Id) is not {} record) return;
         Install(context.Harmony);
         Tail.Install(context.Harmony);
-        if(context.Data.Find("52-Meitou Kitsune Village.mod")!=null) Escort.Install(context.Harmony);
-        if(context.Data.Find("700-Meitou Kitsune Village.mod")!=null) RoadTalk.Install(context.Harmony);
+        if(context.Data.Find(SinoriaIds.Escort)!=null) Escort.Install(context.Harmony);
+        if(context.Data.Find(SinoriaIds.Id(700))!=null) RoadTalk.Install(context.Harmony);
         context.AddPoseModifier(new Tail());
         Apply(context.Population.Bodies.Race(record));
     }

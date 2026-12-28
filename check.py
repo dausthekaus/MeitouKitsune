@@ -8,7 +8,7 @@ for gender in ('Female','Male'):
     ctx=bpy.context
     rig=next(o for o in ctx.scene.objects if o.type=='ARMATURE')
     rig.hide_set(False)
-    for suffix in ['16','17','18','19','20','','Kosode','Hakama','KitsuneMask']:
+    for suffix in ['16','17','18','19','20','22','24','26','28','','Kosode','Hakama','KitsuneMask']:
         garment=suffix in ('Kosode','Hakama','KitsuneMask')
         name=suffix+('_F' if gender=='Female' else '') if garment else gender.lower()+suffix
         path=base/'mod/Meitou Kitsune'/(name+'.mesh')

@@ -19,7 +19,7 @@ static class MovementTest {
         var body=OgreMeshReader.ReadFile(Path.GetFullPath($"mod/Meitou Kitsune/{sex}.mesh"));
         if(body.Poses.Any(p=>p.Name=="inari_smile" && p.Target==1 && p.Vertices.Count>0)!=female)throw new Exception("smile mesh");
         var heads=race.GetReferences("heads "+sex).ToArray();
-        if(heads.Length!=(female?10:6))throw new Exception("head count");
+        if(heads.Length!=(female?11:6))throw new Exception("head count");
         foreach(var h in heads.Skip(4)){
             var appearance=(CharacterAppearance)Activator.CreateInstance(typeof(CharacterAppearance),true);
             AccessTools.Property(typeof(CharacterAppearance),"Race").SetValue(appearance,race);
@@ -30,10 +30,18 @@ static class MovementTest {
             if(appearance.PoseWeights.ContainsKey("inari_smile") || appearance.PoseWeights.ContainsKey("inari_detail")!=(head.StringId=="13-Meitou Kitsune.mod"))throw new Exception("smile selection");
             Console.WriteLine(head.Name+" eye weight "+appearance.PoseWeights["big_eyes"]);
             if(female) File.WriteAllLines("obj/"+head.Name.Split(' ')[0]+".weights",appearance.PoseWeights.Select(p=>FormattableString.Invariant($"{p.Key} {p.Value}")));
-            if(appearance.PoseWeights["big_eyes"]!=(head.Name.Split(' ')[0] switch {"Aoi"=>.18f,"Sumire"=>.26f,"Hotaru"=>.15f,"Akane"=>.11f,"Inari"=>-.24f,_=>.08f}))throw new Exception("head morph");
+            if(appearance.PoseWeights["big_eyes"]!=(head.Name.Split(' ')[0] switch {"Aoi"=>.18f,"Sumire" or "Ran"=>.26f,"Hotaru"=>.15f,"Akane"=>.11f,"Inari"=>-.24f,_=>.08f}))throw new Exception("head morph");
+            if(head.StringId=="31-Meitou Kitsune.mod"){
+                var preset=AppearanceFile.Read("mod/Meitou Kitsune/Ran.bod2");
+                appearance.PoseWeights.Clear();
+                AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights").Invoke(null,new object[]{appearance,preset});
+                File.WriteAllLines("obj/Ran.weights",appearance.PoseWeights.Select(p=>FormattableString.Invariant($"{p.Key} {p.Value}")));
+                if(appearance.PoseWeights["inari_smile"]<=0 || preset.HeadId!=head.StringId || preset.HairId!="28-Meitou Kitsune.mod")
+                    throw new Exception("Ran face / hair");
+            }
             if(head.StringId=="13-Meitou Kitsune.mod"){
                 if(appearance.PoseWeights["narrow_eyes"]!=-.10f || appearance.PoseWeights["tiltup_eyes"]!=-.20f)throw new Exception("Inari eyelids");
-                var preset=AppearanceFile.Read("mod/Meitou Kitsune Village/Christina.bod2");
+                var preset=AppearanceFile.Read("mod/Meitou Kitsune/Christina.bod2");
                 appearance.PoseWeights.Clear();
                 AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights").Invoke(null,new object[]{appearance,preset});
                 File.WriteAllLines("obj/Christina.weights",appearance.PoseWeights.Select(p=>FormattableString.Invariant($"{p.Key} {p.Value}")));
@@ -50,7 +58,23 @@ static class MovementTest {
             if(!ReferenceEquals(args[1],rig))throw new Exception("extended rig");
         }
         if(rig.BoneCount!=36 || baseRig.BoneCount!=30)throw new Exception("rig");
-        for(int style=16;style<=20;style++){
+        var sample=Meitou.Data.Fcs.FcsReader.ReadFile("mod/Meitou Kitsune/Mikoto.bod2").Records.Single();
+        sample.Bools["sex female"]=female;
+        var editor=new CharacterDraft(db,steam+"common/Kenshi/",sample,"Kyuubi");
+        const EditorControlKind hair=EditorControlKind.HairStyle;
+        var options=editor.Options(hair);
+        if(options.Last()?.StringId!="27-Meitou Kitsune.mod" || race.GetReferences("hairs").Any(x=>x.TargetStringId=="27-Meitou Kitsune.mod"))
+            throw new Exception("Kyuubi editor / NPC separation");
+        editor.SetOption(hair,options.Count-1);
+        var exported=editor.Export().Records.Single();
+        editor.SetOption(hair,1);
+        if(!editor.Import(exported) || editor.OptionIndex(hair)!=options.Count-1)
+            throw new Exception("Kyuubi preset import");
+        Console.WriteLine("Kyuubi "+sex+" editor and preset OK");
+        if(options.Any(r=>r?.StringId=="28-Meitou Kitsune.mod") ||
+           !new[]{29,30}.All(id=>options.Any(r=>r?.StringId==id+"-Meitou Kitsune.mod")))
+            throw new Exception("Ran exclusivity / extra cuts");
+        foreach(int style in new[]{16,17,18,19,20,22,24,26,28}){
             var mesh=OgreMeshReader.ReadFile(Path.GetFullPath($"mod/Meitou Kitsune/{sex}{style}.mesh"));
             var weights=mesh.SubMeshes.Single().BoneAssignments;
             var overload=typeof(OgreMeshReader).GetMethod("ReadFile",new[]{typeof(string),typeof(bool)});

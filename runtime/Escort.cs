@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using Meitou.Simulation;
+using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Player;
@@ -11,7 +12,6 @@ namespace MeitouKitsune;
 
 public static class Escort
 {
-    const string Village="-Meitou Kitsune Village.mod";
     delegate bool Join(World world,PopulationData data,int slot,PlayerSeat seat,CharacterCold talker);
     static Join join;
 
@@ -23,6 +23,9 @@ public static class Escort
                 new[]{typeof(World),typeof(Meitou.Data.GameDatabase),typeof(CharacterId),typeof(CharacterCold),typeof(string)});
             if(read!=null)harmony.Patch(read,prefix:new HarmonyMethod(typeof(Escort),nameof(InariKind)));
         }
+        var check=AccessTools.Method(typeof(DialogueSystem),"Check");
+        if(check!=null && check.GetParameters().Length>=5)
+            harmony.Patch(check,prefix:new HarmonyMethod(typeof(Escort),nameof(RanVisit)));
         var method=AccessTools.Method(typeof(DialogueSystem),"JoinPlayer",
             new[]{typeof(World),typeof(PopulationData),typeof(int),typeof(PlayerSeat),typeof(CharacterCold)});
         if(method==null)return;
@@ -31,9 +34,30 @@ public static class Escort
         join=(Join)method.CreateDelegate(typeof(Join));
     }
 
+    // Private greeting requires Christina herself. The price also covers her nearby squad.
+    static bool RanVisit(World __0, DialogueNode __2, CharacterId __3, CharacterId __4,ref bool __result)
+    {
+        var key=__2.Record.StringId;
+        if(key!=SinoriaIds.RanGreeting && key!=SinoriaIds.RanDiscount)return true;
+        var chars=__0.Characters;
+        __result=false;
+        if(!chars.TryResolveNext(__3,out int speaker) || chars.Cold(speaker)?.RecordId!=SinoriaIds.Ran ||
+           !chars.TryResolveNext(__4,out int visitor) || chars.Cold(visitor) is not {IsPlayer:true} guest)return false;
+        __result=guest.RecordId==SinoriaIds.Christina;
+        if(__result || key==SinoriaIds.RanGreeting || __0.Squads.Find(guest.SquadId) is not {} party)return false;
+        foreach(var id in party.Members){
+            if(chars.TryResolveNext(id,out int slot) && chars.Cold(slot) is {IsPlayer:true,RecordId:SinoriaIds.Christina} ally &&
+               ally.Medical?.Dead!=true && System.Numerics.Vector3.DistanceSquared(chars.Next[slot].Position,chars.Next[speaker].Position)<=180*180){
+                __result=true;
+                break;
+            }
+        }
+        return false;
+    }
+
     static bool InariKind(CharacterCold __3,ref int __result)
     {
-        if(__3.RecordId!="6"+Village)return true;
+        if(__3.RecordId is not (SinoriaIds.Christina or SinoriaIds.Ran))return true;
         __result=11; // PT_WARM_KIND. Peek is also used when saving and must be read-only.
         return false;
     }
@@ -44,13 +68,13 @@ public static class Escort
     {
         __state=null;
         var table=__0.Characters;
-        if(__4 is not {IsPlayer:true} || table.Cold(__2) is not {IsPlayer:false,RecordId:"6"+Village} inari ||
-           __0.Squads.Find(inari.SquadId) is not {TemplateId:"52"+Village} party) return true;
+        if(__4 is not {IsPlayer:true} || table.Cold(__2) is not {IsPlayer:false,RecordId:SinoriaIds.Christina} inari ||
+           __0.Squads.Find(inari.SquadId) is not {TemplateId:SinoriaIds.Escort} party) return true;
         var guards=new List<CharacterId>(3);
         foreach(var id in party.Members)
             if(table.TryResolveNext(id,out int slot) && table.IsAlive(id) &&
                table.Cold(slot) is {IsPlayer:false} member && member.SquadId==inari.SquadId &&
-               member.RecordId is "30"+Village or "31"+Village or "32"+Village)
+               member.RecordId is SinoriaIds.Kaede or SinoriaIds.Misaki or SinoriaIds.Chihaya)
                 guards.Add(id);
         var faction=__3.Faction;
         int free=SquadManagement.HeadCap(__0,faction,__1.Bodies.MaxFactionSize)-SquadManagement.CappedHeads(__0,faction);

@@ -1,3 +1,12 @@
+// Keep the original local numbers in dialogue tables, separate from race and item IDs.
+public static class SinoriaIds {
+    public const int Offset=10000;
+    public const string Ran="10093-Meitou Kitsune.mod", RanGreeting="11302-Meitou Kitsune.mod", RanDiscount="11342-Meitou Kitsune.mod";
+    public static string Id(int n)=>(Offset+n)+"-Meitou Kitsune.mod";
+    public const string Christina="10006-Meitou Kitsune.mod", Kaede="10030-Meitou Kitsune.mod",
+        Misaki="10031-Meitou Kitsune.mod", Chihaya="10032-Meitou Kitsune.mod", Escort="10052-Meitou Kitsune.mod";
+}
+
 // Stable FCS ids. Partner 0 means a visitor or an adventurer outside the escort.
 public sealed class RoadLine
 {
@@ -7,7 +16,7 @@ public sealed class RoadLine
         Speaker=speaker;
         Id=id;Scene=scene;Partner=partner;First=first;Reply=reply;Last=last;
     }
-    public const string Home="2-Meitou Kitsune Village.mod", Lagoon="1082-gamedata.base",
+    public const string Home="10002-Meitou Kitsune.mod", Lagoon="1082-gamedata.base",
         Hub="18919-Newwworld.mod", End="49386-rebirth.mod";
     public static readonly RoadLine[] All={
         new(930,Home,31,"Misaki, ¿cuántas cantimploras llevas?","Cuatro. Y una quinta para quien se cruce con Christina.","Bien. Ayer regaló la mía.",30),

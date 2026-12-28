@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.IO;
 using HarmonyLib;
+using Meitou.Data;
 using Meitou.Data.Characters;
 using Meitou.Data.Ogre;
 using Meitou.Modding;
@@ -21,6 +22,10 @@ public sealed class Tail : IPoseModifier
 
     public static void Install(Harmony harmony)
     {
+        // Keep Kyuubi out of random hair rolls. OptionsFor also validates imported presets.
+        var picker=AccessTools.Method(typeof(CharacterDraft),"OptionsFor");
+        if(picker?.ReturnType==typeof(IReadOnlyList<GameRecord>) && picker.GetParameters().Length==4)
+            harmony.Patch(picker,postfix:new HarmonyMethod(typeof(Tail),nameof(EditorHair)));
         var content=typeof(ModContext).Assembly.GetType("Meitou.Game.Rendering.Characters.CharacterContent",true);
         harmony.Patch(AccessTools.Method(content,"BodyRig"),postfix:new HarmonyMethod(typeof(Tail),nameof(BodyRig)));
         var build=AccessTools.Method(content,"Build",new[]{typeof(CharacterAppearance),typeof(bool)})
@@ -32,6 +37,13 @@ public sealed class Tail : IPoseModifier
         var reader=AccessTools.Method(typeof(OgreMeshReader),"ReadFile",new[]{typeof(string),typeof(bool)});
         if(reader!=null)harmony.Patch(reader,postfix:skin);
         harmony.Patch(AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights"),postfix:new HarmonyMethod(typeof(Tail),nameof(Face)));
+    }
+
+    static void EditorHair(GameDatabase __0, GameRecord __1, EditorControlKind __3, ref IReadOnlyList<GameRecord> __result)
+    {
+        if(__3!=EditorControlKind.HairStyle || __1.StringId!="1-Meitou Kitsune.mod" ||
+           __0.Find("27-Meitou Kitsune.mod") is not {} hair)return;
+        __result=new List<GameRecord>(__result){hair};
     }
 
     static void Face(CharacterAppearance __0)
@@ -51,6 +63,7 @@ public sealed class Tail : IPoseModifier
                     Add("narrow_jaw",.16f); Add("up_chin",.25f); Add("wide_chin",-.13f);
                     Add("inari_detail",1f);
                     return;
+                case "31-Meitou Kitsune.mod": // Ran uses the Sumire base with amber eyes
                 case "10-Meitou Kitsune.mod": // Sumire
                     Add("big_eyes",.26f); Add("narrow_eyes",-.46f); Add("tiltup_eyes",-.24f);
                     Add("high_eyes",-.12f); Add("high_brows",.18f); Add("close_eyes",-.11f);
@@ -128,7 +141,7 @@ public sealed class Tail : IPoseModifier
     {
         if(!string.Equals(Path.GetFileName(Path.GetDirectoryName(__0)),"Meitou Kitsune",StringComparison.OrdinalIgnoreCase))return;
         var name=Path.GetFileNameWithoutExtension(__0).ToLowerInvariant();
-        if(name is not ("male16" or "male17" or "male18" or "male19" or "male20" or "female20" or "female16" or "female17" or "female18" or "female19"))return;
+        if(name is not ("male24" or "female24" or "male26" or "female26" or "male28" or "female28" or "male22" or "female22" or "male16" or "male17" or "male18" or "male19" or "male20" or "female20" or "female16" or "female17" or "female18" or "female19"))return;
         foreach(var part in __result.SubMeshes){
             // Some releases delegate the one-argument overload to the two-argument one.
             if(part.BoneAssignments.Exists(w=>w.BoneIndex>=Start))continue;

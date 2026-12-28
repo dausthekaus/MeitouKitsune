@@ -14,10 +14,17 @@ if json.loads((mod / 'meitou.json').read_text()) != manifest:
 names = {'Meitou Kitsune.mod', 'meitou.json', 'kitsune.xml', *manifest['assemblies']}
 for sex in ('female', 'male'):
     names.add(f'{sex}-aoi.dds')
-    names.update(f'{sex}{suffix}.mesh' for suffix in ('', 16, 17, 18, 19, 20))
-names.update({"female-inari.dds", "female-sumire.dds", "female-hotaru.dds", "female-akane.dds"})
+    names.update(f'{sex}{suffix}.mesh' for suffix in ('', 16, 17, 18, 19, 20, 22, 24, 26, 28))
+names.update({"female-inari.dds", "female-sumire.dds","female-ran.dds", "female-hotaru.dds", "female-akane.dds"})
 names.update({"Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png"})
 names.update({"KitsuneMask.mesh","KitsuneMask_F.mesh","KitsuneMask_D.dds","KitsuneMask_N.dds","Kosode.mesh","Kosode_F.mesh","Hakama.mesh","Hakama_F.mesh","Miko_D.dds","Aoi_D.dds","Miko_N.dds"})
+names.update({'Kiria.bod2','Christina.bod2','Mikoto.bod2','Ran.bod2'})
+levels=root/'Sinoria/leveldata'
+for level in [levels/'leveldata.level', *levels.glob('zone.*.*.zone')]:
+    name='leveldata/'+level.name
+    if (mod/name).read_bytes()!=level.read_bytes():
+        raise SystemExit(f'Rebuild level data first: {level}')
+    names.add(name)
 files = {}
 for name in sorted(names):
     path = mod / name
@@ -41,12 +48,6 @@ def package(target,files):
     print(target, len(files), digest)
 
 package(target,files)
-village='Meitou Kitsune Village'
-resources=[village+'.mod','Kiria.bod2','Mikoto.bod2','Christina.bod2','leveldata/leveldata.level',
-           'leveldata/zone.28.7.zone','leveldata/zone.29.7.zone']
-package(target.with_name(target.name.replace("Kitsune-", "KitsuneVillage-")),
-        {f'{village}/{f}':(root/'mod'/village/f).read_bytes() for f in resources})
-
 bridge='Meitou Kitsune Origins'
 package(target.with_name(target.name.replace("Kitsune-", "KitsuneOrigins-")),
         {f'{bridge}/{f}':(root/'mod'/bridge/f).read_bytes() for f in (bridge+'.mod','originform.json')})
