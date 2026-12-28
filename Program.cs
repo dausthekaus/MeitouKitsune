@@ -1,10 +1,10 @@
 using Meitou.Data.Fcs;
 var data=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)+"/.local/share/Steam/steamapps/common/Kenshi/data/";
-var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head || r.StringId is "2189-gamedata.base" or "2159-gamedata.base" or "2187-gamedata.base")).ToArray();
+var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head || r.StringId is "55395-rebirth.mod" or "2189-gamedata.base" or "2159-gamedata.base" or "2187-gamedata.base")).ToArray();
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.10.0",NextId=25};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.11.0",NextId=27};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();
@@ -116,6 +116,22 @@ foreach(var (index,variant,title) in new[]{(18,"Miko","del santuario"),(21,"Aoi"
         piece.Strings["description"]=slot==0 ? "Las miko de Sinoria cosen olas en las mangas para no olvidar el mar que cruzaron." : "Hakama de viaje. Los pliegues ocultan el paso y el dobladillo deja libres los tobillos.";
     }
 }
+var lacquer=Clone("2187-gamedata.base",26,"Sinoria · Laca de marfil");
+lacquer.Filenames["texture map"]=prefix+"KitsuneMask_D.dds";
+lacquer.Filenames["normal map"]=prefix+"KitsuneMask_N.dds";
+lacquer.Filenames["color map"]="";
+var mask=Clone("55395-rebirth.mod",25,"Máscara ceremonial de Sinoria");
+mask.Filenames["mesh"]=prefix+"KitsuneMask.mesh";
+mask.Filenames["mesh female"]=prefix+"KitsuneMask_F.mesh";
+mask.Bools["hide hair"]=mask.Bools["hide beard"]=false;
+mask.Bools["dont colorise"]=true;
+mask.References.Clear();
+mask.References["material"]=[new(lacquer.StringId,0,100,0)];
+mask.Floats["weight kg"]=.2f;
+mask.Floats["weather protection amount"]=0;
+mask.Floats["pierce def mult"]=1;
+mask.Ints["weather protection0"]=0;
+mask.Strings["description"]="Las miko de Sinoria la atan a un lado para que el zorro vigile el camino mientras ellas atienden a los vivos. La laca no detiene una hoja.";
 Sinoria.Build(file);
 var group=new FcsRecord{StringId="24-Meitou Kitsune.mod",Name="Kitsune",RecordType=FcsRecordType.RaceGroup,Flags=16};
 group.References["races"]=[new(race.StringId,0,0,0)];
@@ -123,7 +139,7 @@ file.Records.Add(group);
 var path=folder+mod+".mod";
 FcsWriter.WriteFile(file,path);
 var check=FcsReader.ReadFile(path);
-if(check.Records.Count!=25 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
+if(check.Records.Count!=27 || !check.Records[0].Bools["playable"] || check.Records[^1].References["races"].Single().TargetStringId!=race.StringId)throw new InvalidDataException();
 foreach(var r in check.Records){
     Console.WriteLine(r);
     foreach(var f in r.Filenames.Values.Where(f=>f.StartsWith(prefix)))

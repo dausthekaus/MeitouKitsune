@@ -11,7 +11,7 @@ def chunks(b,i,end):
 def read(b):
  start=b.index(b'\n')+1
  sub=start+7
- p=b.index(b'\n',sub)+1
+ p=b.index(b'\n',sub+6)+1
  shared,n,wide=s.unpack_from('<?I?',b,p)
  assert not shared and not wide
  g=p+6+n*2

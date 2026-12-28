@@ -6,8 +6,8 @@ dest=mods/src.name
 from check_miko import check_coverage
 check_coverage(src)
 assert mods.is_dir() and not dest.is_symlink()
-assert len(list(src.glob('*.mesh')))==17 and (src/'Meitou Kitsune.mod').is_file()
-assert all((src/file).is_file() for file in ["Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png","female-inari.dds","female-sumire.dds","female-hotaru.dds","female-akane.dds","female-aoi.dds","male-aoi.dds","KitsuneTraits.dll","meitou.json"])
+assert len(list(src.glob('*.mesh')))==19 and (src/'Meitou Kitsune.mod').is_file()
+assert all((src/file).is_file() for file in ["KitsuneMask.mesh","KitsuneMask_F.mesh","KitsuneMask_D.dds","KitsuneMask_N.dds","Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png","female-inari.dds","female-sumire.dds","female-hotaru.dds","female-akane.dds","female-aoi.dds","male-aoi.dds","KitsuneTraits.dll","meitou.json"])
 from datetime import datetime
 import hashlib
 
@@ -15,7 +15,7 @@ village=src.parent/'Meitou Kitsune Village'
 installed=mods/village.name
 seed=village/(village.name+'.mod')
 assert not installed.is_symlink()
-required=[seed,village/'Christina.bod2',village/'Kiria.bod2']
+required=[seed,village/'Christina.bod2',village/'Kiria.bod2',village/'Mikoto.bod2']
 maps=[village/'leveldata'/name for name in ('leveldata.level','zone.28.7.zone','zone.29.7.zone')]
 stamp=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
 backup=mods.parent/'mod-backups'/('kitsune-'+stamp)

@@ -17,7 +17,7 @@ for sex in ('female', 'male'):
     names.update(f'{sex}{suffix}.mesh' for suffix in ('', 16, 17, 18, 19, 20))
 names.update({"female-inari.dds", "female-sumire.dds", "female-hotaru.dds", "female-akane.dds"})
 names.update({"Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png"})
-names.update({"Kosode.mesh","Kosode_F.mesh","Hakama.mesh","Hakama_F.mesh","Miko_D.dds","Aoi_D.dds","Miko_N.dds"})
+names.update({"KitsuneMask.mesh","KitsuneMask_F.mesh","KitsuneMask_D.dds","KitsuneMask_N.dds","Kosode.mesh","Kosode_F.mesh","Hakama.mesh","Hakama_F.mesh","Miko_D.dds","Aoi_D.dds","Miko_N.dds"})
 files = {}
 for name in sorted(names):
     path = mod / name
@@ -42,7 +42,7 @@ def package(target,files):
 
 package(target,files)
 village='Meitou Kitsune Village'
-resources=[village+'.mod','Kiria.bod2','Christina.bod2','leveldata/leveldata.level',
+resources=[village+'.mod','Kiria.bod2','Mikoto.bod2','Christina.bod2','leveldata/leveldata.level',
            'leveldata/zone.28.7.zone','leveldata/zone.29.7.zone']
 package(target.with_name(target.name.replace("Kitsune-", "KitsuneVillage-")),
         {f'{village}/{f}':(root/'mod'/village/f).read_bytes() for f in resources})

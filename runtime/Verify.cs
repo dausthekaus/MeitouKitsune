@@ -11,7 +11,7 @@ using MeitouKitsune;
 class Verify {
  static void WorldTest(GameDatabase db,string game){
     const string id="15-Meitou Kitsune.mod",folder="mod/Meitou Kitsune/";
-    foreach(string part in new[]{"Kosode","Hakama"})
+    foreach(string part in new[]{"Kosode","Hakama","KitsuneMask"})
     foreach(string suffix in new[]{"","_F"}){
         var mesh=Meitou.Data.Ogre.OgreMeshReader.ReadFile(folder+part+suffix+".mesh");
         if(mesh.SubMeshes.Single().BoneAssignments.Count()==0)throw new Exception("Missing garment weights");

@@ -71,3 +71,9 @@ Las conversaciones requieren que las dos personas estén cerca, despiertas y fue
 Las guardias tienen doce conversaciones nuevas entre ellas. Al entrar en combate puede gritar una de las cuatro. Si una queda inconsciente, una compañera consciente del mismo escuadrón puede avisar por su nombre en un radio de 180 unidades. Son avisos de voz y no cambian las órdenes de rescate o primeros auxilios.
 
 Los seis reclutas comunes son Saki, Kenji, Nao, Hotaru, Kanna y Souta. Hotaru es una miko con Medicina 55, tres botiquines avanzados y dos juegos de férulas avanzadas. Kanna está especializada en atletismo y sigilo. Souta es aprendiz de forja. Se unen de uno en uno y no forman parte del grupo de Christina. Una aldea ya generada puede conservar el elenco anterior.
+
+## La campana rota · 0.11.0
+
+En The Hub, busca a Mikoto entre los viajeros de la taberna. Puedes preguntarle por su hogar, la ruta y las señales del santuario. No hace falta contratarla para obtener las pistas. Si tienes una plaza y 6.000 cats, puedes pagar su deuda y llevarla contigo. Es única e independiente de los seis reclutas de Sinoria.
+
+Christina, Fumika, Koharu y Hotaru reciben la máscara de Sinoria al generarse. Las partidas que ya guardaron el equipo de estos personajes o la población de The Hub pueden conservar su estado anterior. Prueba en una partida nueva antes de considerar una importación.

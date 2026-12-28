@@ -44,6 +44,28 @@ static class SinoriaTest {
            !db.Find(Id(81)).GetReferences("clothing").Any(r=>r.TargetStringId=="18-Meitou Kitsune.mod"))
             throw new Exception("Miko healer");
         var dialogues=new DialogueDatabase(db);
+        var hub=TownData.From(db.Find(RoadLine.Hub));
+        if(hub.BarSquads.Count(s=>s.Id==Id(91))!=1 || !hub.BarSquads.Any(s=>s.Id=="58290-Dialogue.mod") ||
+           !db.Find(Id(90)).GetBool("unique") || SquadTemplate.From(db.Find(Id(91))).Squad.Single().Id!=Id(90))
+            throw new Exception("Mikoto / The Hub");
+        var traveller=AppearanceFile.Read(Dir+"Mikoto.bod2");
+        if(!traveller.Female || traveller.HeadId!="6-Meitou Kitsune.mod" || traveller.HairId!="2-Meitou Kitsune.mod")
+            throw new Exception("Mikoto appearance");
+        var intro=dialogues.SetFor(Id(90),Id(91),false,false,false).For(1).Single();
+        if(intro.Children.Count!=2 || intro.Children.Any(c=>c.Children.Count!=4))throw new Exception("Mikoto greetings");
+        var pay=dialogues.Node(Id(1211));
+        var hired=pay.Children.Single();
+        foreach(var node in new[]{pay,hired})
+            if(!node.Conditions.Any(c=>c.Condition==2 && c.CompareBy==2 && c.Value==6000) ||
+               !node.Conditions.Any(c=>c.Condition==77 && c.Value==1))throw new Exception("Mikoto price or cap");
+        if(!hired.Effects.Select(e=>e.Action).SequenceEqual(new[]{18,8}) || hired.Cost!=6000)
+            throw new Exception("Mikoto join and payment");
+        const string mask="25-Meitou Kitsune.mod";
+        if(db.Find(mask).GetInt("slot")!=3 || db.Find(mask).GetBool("hide hair",true) ||
+           !file.Records.Where(r=>r.References.Values.SelectMany(t=>t).Any(t=>t.TargetStringId==mask))
+            .Select(r=>r.StringId).ToHashSet().SetEquals(new[]{Id(6),Id(79),Id(80),Id(81)}))
+            throw new Exception("Ceremonial mask distribution");
+        Console.WriteLine("Mikoto OK, The Hub, preset, recruitment, ceremonial mask");
         foreach(var scene in RoadLine.All){
             var root=dialogues.Node(Id(scene.Id));
             var first=root.Children.Single();
@@ -83,7 +105,7 @@ static class SinoriaTest {
         if(selection.Group.StringId!="24-Meitou Kitsune.mod" || selection.Races.Count!=1 ||
            dialogues.RaceMatches("17-gamedata.quack",fox) || dialogues.RaceMatches(fox,"17-gamedata.quack"))
             throw new Exception("Race group");
-        foreach(int person in new[]{6,79,80}){
+        foreach(int person in new[]{6,79,80,81}){
             int first=person==6?21:18;
             var gear=db.Find(Id(person)).GetReferences("clothing").Select(r=>r.TargetStringId);
             if(!gear.Take(2).SequenceEqual(new[]{first+"-Meitou Kitsune.mod",(first+1)+"-Meitou Kitsune.mod"}))
@@ -105,18 +127,18 @@ static class SinoriaTest {
                     var look=CharacterAppearance.Build(db,game,Id(id),new CharacterOptions{Seed=seed,Faction=Id(1)});
                     if(!look.Female || look.Race.StringId!=fox)throw new Exception("Escort appearance "+id);
                 }
-            foreach(int person in new[]{6,79,80}){
+            foreach(int person in new[]{6,79,80,81}){
                 var dressed=CharacterAppearance.Build(db,game,Id(person),new CharacterOptions{Seed=77,Faction=Id(1)});
                 int first=person==6?21:18;
                 var worn=dressed.Parts.Select(p=>p.Record.StringId).ToArray();
                 Console.WriteLine("Dressed "+person+" "+string.Join(",",worn));
-                if(!worn.Contains(first+"-Meitou Kitsune.mod") || !worn.Contains((first+1)+"-Meitou Kitsune.mod"))
+                if(!worn.Contains(mask) || dressed.Hair==null || !worn.Contains(first+"-Meitou Kitsune.mod") || !worn.Contains((first+1)+"-Meitou Kitsune.mod"))
                     throw new Exception("Missing rendered clothing");
             }
-            foreach(var (person,face) in new[]{(5,12),(6,13)}){
+            foreach(var (person,face) in new[]{(5,12),(6,13),(90,6)}){
                 var look=CharacterAppearance.Build(db,game,Id(person),new CharacterOptions{Seed=77,Faction=Id(1)});
                 Console.WriteLine($"{look.Head?.Name} hair {look.Hair?.Name} {look.HairColour}");
-                if(look.Head?.StringId!=face+"-Meitou Kitsune.mod" || look.Hair?.StringId!="14-Meitou Kitsune.mod" ||
+                if(look.Head?.StringId!=face+"-Meitou Kitsune.mod" || look.Hair?.StringId!=(person==90?2:14)+"-Meitou Kitsune.mod" ||
                     !look.Female || (person==6 && look.HairColour.Z<2*look.HairColour.X) || (person==5 && look.HairColour.X<3*look.HairColour.Y)) throw new Exception("NPC appearance");
             }
         }

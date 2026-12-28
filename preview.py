@@ -5,7 +5,7 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
  img=np.zeros((H,width,3))+np.linspace([36,43,50],[74,78,79],H)[:,None,:]
  co,si=np.cos(angle),np.sin(angle)
  rot=np.array([[co,0,si],[0,1,0],[-si,0,co]])
- for layer in ((False,True,"Hakama","Kosode") if robe else (False,True)):
+ for layer in ((False,True,"Hakama","Kosode","KitsuneMask") if robe else (False,True)):
   gear=isinstance(layer,str)
   hair=layer is True
   b=(out/(sex+(str(style) if hair else '')+'.mesh')).read_bytes()
@@ -40,7 +40,7 @@ def view(sex,style,angle,scale,height,width=640,H=680,face=None,robe=None):
    tex=np.array(Image.open(path).convert('RGBA'))
   if gear:
    uv=v[1][:,-8:-6]
-   tex=np.array(Image.open(out/(robe+"_D.dds")))
+   tex=np.array(Image.open(out/((layer if layer=="KitsuneMask" else robe)+"_D.dds")))
   for ids in tri:
    xy=pts[ids,:2]
    x0,y0=np.maximum(0,np.floor(xy.min(0)).astype(int));x1,y1=np.minimum([width,H],np.ceil(xy.max(0)).astype(int))

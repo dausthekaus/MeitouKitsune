@@ -1,4 +1,4 @@
-# Meitou Kitsune 0.10.0 · uso personal
+# Meitou Kitsune 0.11.0 · uso personal
 
 Proyecto privado. El repositorio contiene el código fuente, las pruebas y las herramientas de construcción. Los recursos derivados del juego y los paquetes instalables se generan localmente.
 
@@ -19,6 +19,7 @@ Para reconstruir desde esta carpeta con Kenshi instalado, Python con NumPy y Pil
     python mesh.py
     python atlas.py
     python miko.py
+    python kitsune_mask.py
     blender -b --python-exit-code 1 -P shrine.py
     dotnet run
     bash runtime/build.sh
@@ -90,7 +91,7 @@ Iris azul grisáceo en ambos motores. Meitou ajusta el tamaño, la apertura y la
 
 ## Versión 0.8.0 · Sinoria
 
-El complemento incorpora el mapa original en Darkfinger, las dos apariencias fijas, los residentes, el comercio, el reclutamiento y el inicio «Sinoria · Las hojas del norte». Prueba en una partida nueva para que el juego asigne todos los interiores. Para verificar el contenido instalado usa `CHECK_ACTIVE=1 CHECK_INSTALLED=1 TEST_ONLY=1 bash runtime/build.sh`. Mantén ambos mods activos durante esta prueba.
+El complemento incorpora el mapa original en Darkfinger, las apariencias fijas, los residentes, el comercio, el reclutamiento y el inicio «Sinoria · Las hojas del norte». Prueba en una partida nueva para que el juego asigne todos los interiores. Para verificar el contenido instalado usa `CHECK_ACTIVE=1 CHECK_INSTALLED=1 TEST_ONLY=1 bash runtime/build.sh`. Mantén ambos mods activos durante esta prueba.
 
 ## Versión 0.8.1 · Ampliación de Sinoria
 
@@ -137,3 +138,9 @@ Instala KenshiOrigins 0.4.6 y activa Meitou Kitsune Origins después de Meitou K
 En creación, elige la raza Kitsune y busca la etiqueta Kitsune en Origin. Se mantienen los orígenes generales. El paquete añade Miko de las mareas, Guardia de la casa noble, Aprendiz de la forja sellada, Correo de la isla norte y Sombra del torii. Los cinco se pueden asignar al azar a Kitsune. Solo los personajes iniciales reciben objetos. Las asignaciones guardadas se conservan.
 
 El instalador local usa `python deploy.py --origins` para instalar y activar el paquete opcional después de actualizar Origins. Sin esa opción instala únicamente la raza y la aldea.
+
+## Versión 0.11.0 · La campana rota
+
+Mikoto espera a su caravana en The Hub. El juego genera su grupo entre los visitantes de la taberna. El archivo de apariencia procede de `Sinoria/presets/Mikoto.bod2`. Al generar la copia para el juego se quita el origen de jugador. Sus pistas son gratuitas y el reclutamiento cuesta 6.000 cats.
+
+La máscara ceremonial usa el espacio de casco y deja visible el pelo. Solo se genera en el equipo de Christina, Fumika, Koharu y Hotaru. Es transferible y no se vende. Para generar la vista previa, ejecutar `python mask_preview.py` después de compilar.

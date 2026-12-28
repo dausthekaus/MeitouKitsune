@@ -33,7 +33,7 @@ static class Sinoria {
         Directory.CreateDirectory(Dir+"leveldata");
         foreach(var f in Directory.GetFiles("Sinoria/leveldata"))
             File.Copy(f,Dir+"leveldata/"+Path.GetFileName(f),true);
-        var file=new FcsFile{Author="Meitou",Description="Sinoria · Las hojas del norte · 0.10.0",Version=8};
+        var file=new FcsFile{Author="Meitou",Description="Sinoria · Las hojas del norte · 0.11.0",Version=9};
         file.Dependencies.AddRange(parent.Dependencies);
         file.Dependencies.Add("Meitou Kitsune.mod");
         FcsRecord Add(int index,FcsRecordType type,string name){
@@ -192,7 +192,7 @@ static class Sinoria {
         FcsRecord Person(int n,string name,bool woman,int role,int skill,int talk,string coat="2154-gamedata.base"){
             var r=Add(n,Character,name);
             r.Bools["named"]=false;
-            r.Bools["unique"]=n is 5 or 6 or 30 or 31 or 32;
+            r.Bools["unique"]=n is 5 or 6 or 30 or 31 or 32 or 90;
             r.Bools["is trader"]=role==3;
             r.Ints["female chance"]=woman?100:0;
             r.Ints["NPC class"]=role;
@@ -208,6 +208,7 @@ static class Sinoria {
             if(outfit!=0)coat=$"{outfit}-Meitou Kitsune.mod";
             foreach(string item in new[]{coat,outfit!=0?$"{outfit+1}-Meitou Kitsune.mod":n==5?"51662-Newwworld.mod":"2159-gamedata.base","557-gamedata.base"})
                 Link(r,"clothing",item,1,100);
+            if(outfit!=0)Link(r,"clothing","25-Meitou Kitsune.mod",1,100);
             Link(r,"weapons",n==6||skill>=25?Katana:"1020-gamedata.base",1,0,100);
             Link(r,"weapon level",n==6||skill>=30?Edge:"1057-gamedata.base",100);
             Link(r,"inventory",Med,1);
@@ -415,6 +416,52 @@ static class Sinoria {
             else Link(guest,"squad",Id(member),1);
             Link(town,"bar squads",guest.StringId,1,100);
         }
+        // Merge one bar squad into The Hub, retaining vanilla inhabitants and other mods.
+        var hub=new FcsRecord{StringId=RoadLine.Hub,Name="The Hub",RecordType=Town,Flags=17};
+        file.Records.Add(hub);
+        var lost=Group(91,"Mikoto · La última caravana","14499-gamedata.base");
+        Link(lost,"squad",Id(90),1);
+        Link(hub,"bar squads",lost.StringId,1,100);
+        var mikoto=Person(90,"Mikoto",true,9,14,1200);
+        var traveller=FcsReader.ReadFile("Sinoria/presets/Mikoto.bod2");
+        var appearance=traveller.Records.Single();
+        appearance.Ints.Remove("kenshiorigins:origin");
+        appearance.Floats.Remove("kenshiorigins:origin");
+        FcsWriter.WriteFile(traveller,Dir+"Mikoto.bod2");
+        mikoto.Filenames["body"]="./mods/"+Mod+"/Mikoto.bod2";
+        var hello=Talk(1200,"Mikoto · El camino de vuelta","¿También buscas la caravana de la campana rota? Soy Mikoto. Me dormí un rato y al despertar solo quedaban las marcas de las ruedas. Llevo tres días en The Hub.");
+        var kin=Line(file.Records.Single(r=>r.StringId==Id(1200)),1202,"¡Esas orejas! Por un momento creí que había vuelto a Sinoria. Soy Mikoto. Perdí mi caravana y ahora no sé ni por qué puerta entré en The Hub.");
+        Link(kin,"target race",RaceId);
+        kin.Ints["score bonus"]=10;
+        var home=Line(Line(hello,1203,"¿De dónde vienes?",true),1204,"De Sinoria. Aquí todos preguntan por nuestras katanas. A mí me basta con oír las campanillas del santuario para saber que estoy en casa.");
+        var route=Line(Line(hello,1205,"¿Cómo encuentro Sinoria?",true),1206,"Desde The Hub, al norte. Mucho más allá de las tierras de la Nación Sagrada. Busca Darkfinger en el mapa, la lengua de tierra que se adentra en el mar.");
+        Link(home,"lines",Id(1205));
+        Line(Line(route,1207,"¿Y cuando llegue a Darkfinger?",true),1208,"Busca un torii rojo entre los muros, junto a un santuario de piedra y metal. Si ves humo, mira bien antes de acercarte. Los caníbales también encienden hogueras.");
+        var offer=Line(Line(hello,1209,"¿Quieres viajar con nosotros?",true),1210,"Sí, pero le debo al tabernero la cama, la comida y una ventana. Te cuento lo de la ventana por el camino. Si cubres los 6.000 cats, mi espada es tuya.");
+        Link(route,"lines",Id(1209));
+        var accept=Line(offer,1211,"Pago los 6.000 cats. Ven con nosotros.",true);
+        var funds=Add(1212,DialogAction,"DIALOG_ACTION");
+        funds.Ints["condition name"]=2;
+        funds.Ints["compare by"]=2;
+        funds.Ints["who"]=0;
+        funds.Ints["tag"]=-1;
+        var space=Add(1213,DialogAction,"DIALOG_ACTION");
+        space.Ints["condition name"]=77;
+        space.Ints["compare by"]=space.Ints["who"]=0;
+        space.Ints["tag"]=-1;
+        var join=Line(accept,1214,"¡Trato hecho! Y antes de que preguntes... la ventana ya estaba medio rota.",false,18);
+        foreach(var node in new[]{accept,join}){
+            Link(node,"conditions",funds.StringId,6000);
+            Link(node,"conditions",space.StringId,1);
+        }
+        // Charge after the fast join, so a rejected recruitment cannot take money.
+        var fee=Add(1216,DialogAction,"DIALOG_ACTION");
+        fee.Ints["action name"]=8;
+        Link(join,"effects",fee.StringId,6000);
+        Line(Line(offer,1217,"Tendré que volver más tarde.",true),1218,"Aquí estaré. Voy a ver si me descuentan algo por barrer los cristales.");
+        Line(hello,1219,"Buena suerte, Mikoto.",true);
+        kin.References["lines"]=[..hello.References["lines"]];
+
         var party=Add(60,SquadTemplate,"Christina y su escolta");
         party.Bools["dont multiply"]=true;
         Escort(party);
