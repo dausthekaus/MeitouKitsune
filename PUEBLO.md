@@ -6,7 +6,7 @@ Los antepasados de los Custodios de Sinoria cruzaron el mar desde otra isla al n
 
 Activa **Meitou Kitsune**. La aldea está en Darkfinger, junto al santuario que colocaste. Prueba primero en una partida nueva. Si la aldea ya estaba poblada en una partida anterior, sus edificios y habitantes pueden conservar el estado guardado. Haz una copia antes de probar una importación.
 
-- **Sinoria · Las hojas del norte** empieza en la aldea con Christina Di Inari, Kaede, Misaki y Chihaya. El grupo recibe 30.000 cats y empieza con relación +35 con los Custodios.
+- **Sinoria · Las hojas del norte** empieza en la aldea con Christina Di Inari, Kaede, Misaki y Chihaya. El grupo recibe 30.000 cats y empieza con relación +75 con los Custodios (aliados). Kiria acepta donaciones al santuario de cualquier visitante que pueda hablar con ella.
 - En otro inicio puedes buscar a Christina entre los viajeros de la taberna. Al reclutarla en Meitou se unen también las guardias de su escolta que sigan vivas y en su grupo. Deja cuatro plazas libres en tu facción si viajan juntas. Saki, Kenji, Nao, Hotaru, Kanna y Souta son reclutas comunes con nombres fijos y sin coste.
 - **Kiria** es la matriarca de cabello largo rojo. Su residencia es privada. Los Custodios son neutrales por defecto y recelan de las preguntas sobre la isla y los planos.
 
@@ -31,7 +31,7 @@ Activa **Meitou Kitsune**. La aldea está en Darkfinger, junto al santuario que 
 | Cuatro torretas de arpón | Artillería de la puerta | Aoi, Ryota, Natsumi y Shun |
 | Santuario de Inari | Plaza ceremonial | Sin residentes |
 
-Ren ofrece katanas, katanas sin guarda, wakizashis y nodachis con fabricante Edgewalkers, además de armaduras. El inventario se sortea. Las reservas de referencia son 100.000 cats para la forja, 40.000 para la clínica y 35.000 para el bar. El juego puede variar estas cantidades hasta un 40 %. La reposición está configurada cada 24 horas. Las tiendas no ofrecen los planos de la forja.
+Emi vende los bastimentos en el Almacén de la Bahía. Ren vende cajas de hojas afiladas en la Forja de las Mareas. Ambos reponen su mercancía de exportación cada 24 horas para las rutas a las Ciudades Unidas y al Reino Shek. Ren también ofrece katanas, katanas sin guarda, wakizashis y nodachis con fabricante Edgewalkers, además de armaduras. El inventario se sortea. Las reservas de referencia son 100.000 cats para la forja, 40.000 para la clínica y 35.000 para el bar. El juego puede variar estas cantidades hasta un 40 %. La reposición está configurada cada 24 horas. Las tiendas no ofrecen los planos de la forja.
 
 ### Ampliación 0.8.1
 
@@ -50,7 +50,7 @@ Para continuar editando, entra desde una partida nueva. Una partida en la que us
 
 Las catorce conversaciones tienen una apertura para Kitsune con prioridad superior y otra para viajeros. El filtro `target race` también puede reconocer a una Kitsune del mismo escuadrón que el interlocutor perciba. Esta regla pertenece al FCS y funciona sin instalar otro complemento de C#. Conserva las restricciones de acceso a las casas privadas y los precios habituales.
 
-Fumika y Koharu viven en una choza y visten de marfil y bermellón. Emi puede ofrecer las dos prendas por separado según el inventario del día. El traje azul de Christina es exclusivo de su personaje tanto en la taberna como en su inicio.
+Fumika y Koharu viven en una choza y visten de marfil y bermellón. Emi puede ofrecer las dos prendas por separado según el inventario del día. Emi también vende el kosode y el hakama azules de Christina y la máscara ceremonial. Christina conserva su equipo inicial.
 
 ## El mapa de Kiria · 0.9.3
 

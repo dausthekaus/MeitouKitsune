@@ -13,7 +13,7 @@ static class World {
         var mat=Add(file,"17"+suffix,FcsRecordType.MaterialSpec,"Inari · basalto y laca");
         b.Strings["building category"]="EXTERIOR";
         b.Strings["building group"]=b.Name;
-        b.Strings["Description"]="Un espejo de luz custodia el altar. Bajo la laca del torii, los circuitos aún laten. Monumento exterior de las Kitsune.";
+        b.Strings["Description"]="Un espejo de luz custodia el altar. Bajo la laca del torii, los circuitos aún laten. Bendición de Inari en Meitou: +20 % a fabricación, procesamiento, investigación y cosecha y +10 % a experiencia en tu asentamiento. No se acumula.";
         b.Filenames["icon"]=prefix+"Inari.png";
         b.Bools["creates player town"]=true;
         b.Bools["is exterior furniture"]=true;
@@ -39,8 +39,9 @@ static class World {
         part.Floats["density"]=1;
         mat.Filenames["texture map"]=prefix+"Inari_D.dds";
         mat.Filenames["normal map"]=prefix+"Inari_N.dds";
-        mat.Ints["material type"]=4;
-        mat.Floats["tile X"]=mat.Floats["tile Y"]=mat.Floats["specular mult"]=1;
+        mat.Ints["material type"]=0;
+        mat.Floats["tile X"]=mat.Floats["tile Y"]=1;
+        mat.Floats["specular mult"]=.12f;
         mat.Floats["scaffolding tex scale"]=4;
         var start=Add(file,"5359-gamedata.base",FcsRecordType.Research,"_Default Start");
         start.Flags=17;

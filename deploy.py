@@ -6,8 +6,8 @@ dest=mods/src.name
 from check_miko import check_coverage
 check_coverage(src)
 assert mods.is_dir() and not dest.is_symlink()
-assert len(list(src.glob('*.mesh')))==27 and (src/'Meitou Kitsune.mod').is_file()
-assert all((src/f'{sex}{n}.mesh').is_file() for n in (24,26,28) for sex in ('female','male'))
+assert len(list(src.glob('*.mesh')))==57 and (src/'Meitou Kitsune.mod').is_file()
+assert all((src/f'{sex}{n}.mesh').is_file() for n in (24,26,28,30,32) for sex in ('female','male'))
 assert all((src/file).is_file() for file in ["female22.mesh","male22.mesh","KitsuneMask.mesh","KitsuneMask_F.mesh","KitsuneMask_D.dds","KitsuneMask_N.dds","Inari.mesh","Inari.xml","Inari_D.dds","Inari_N.dds","Inari.png","female-inari.dds","female-sumire.dds","female-ran.dds","female-hotaru.dds","female-akane.dds","female-aoi.dds","male-aoi.dds","KitsuneTraits.dll","meitou.json"])
 from datetime import datetime
 

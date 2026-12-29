@@ -23,10 +23,11 @@ class Verify {
     Meitou.Data.Ogre.OgreMeshReader.ReadFile(folder+"Inari.mesh");
     if(Meitou.Data.Physics.CollisionFile.ReadFile(folder+"Inari.xml").Shapes.Count!=6)
         throw new Exception("Shrine collision");
-    var merged=FcsReader.ReadFile(folder+"Meitou Kitsune.mod");
+    var merged=FcsReader.ReadFile(Environment.GetEnvironmentVariable("CHECK_FCS") ?? folder+"Meitou Kitsune.mod");
     Escort.Install(new Harmony("meitou-kitsune-escort-test"));
     RoadTalk.Install(new Harmony("meitou-kitsune-road-test"));
     SinoriaTest.Run(db,game,merged);
+    BlessingTest.Run(db);
     var shrine=merged.Records.Skip(14).Take(4);
     foreach(var record in merged.Records.Skip(31).Concat(shrine))
         foreach(var link in record.References.Values.SelectMany(x=>x))
@@ -48,7 +49,7 @@ class Verify {
  foreach(var name in files.Select(f=>f.Trim()).Where(f=>f.EndsWith(".mod"))){
      if(name=="Meitou Kitsune Village.mod")continue; // pre-migration config
      var local=Path.Combine(game,"mods",Path.GetFileNameWithoutExtension(name),name);
-     var path=name=="Meitou Kitsune.mod" ? "mod/Meitou Kitsune/"+name :
+     var path=name=="Meitou Kitsune.mod" ? (Environment.GetEnvironmentVariable("CHECK_FCS") ?? "mod/Meitou Kitsune/"+name) :
          File.Exists(local) ? local : workshop.Select(dir=>Path.Combine(dir,name)).Single(File.Exists);
      Console.WriteLine("FCS "+name);
      db.Apply(FcsReader.ReadFile(path),name);

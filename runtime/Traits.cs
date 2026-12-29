@@ -10,6 +10,8 @@ public sealed class Traits : IMod
     {
         if (context.Data.Find(Id) is not {} record) return;
         Install(context.Harmony);
+        Blessing.Install(context.Harmony);
+        context.AddSystem("inari", _ => new Blessing(), Meitou.Simulation.SystemAnchor.End);
         Tail.Install(context.Harmony);
         if(context.Data.Find(SinoriaIds.Escort)!=null) Escort.Install(context.Harmony);
         if(context.Data.Find(SinoriaIds.Id(700))!=null) RoadTalk.Install(context.Harmony);

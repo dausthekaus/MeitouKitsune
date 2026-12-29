@@ -58,8 +58,9 @@ def face(sex):
  (out/f'{sex}.mesh').write_bytes(pupils(b,sex,read,chunks,chunk))
 
 def unit(v):return v/np.linalg.norm(v)
-def model(sex,style):
- nine=style in (22,24)
+def model(sex,style,count=None):
+ if count is None:count=9 if style in (22,24) else 1
+ nine=count>1
  if style==22:style=18
  pos=[];uv=[];bones=[];faces=[]
  def loft(rings,bone,flip=False):
@@ -121,7 +122,7 @@ def model(sex,style):
      r=(.122+.024*np.cos(k))*np.interp(t,[0,.14,.54,.86,1],[.2,1,.93,.55,.015])
      rings.append([([side*x+r*np.cos(q),h,z+1.21*r*np.sin(q)],(.13+.095*q,.14+.43*t)) for q in np.linspace(0,2*np.pi,11)])
     loft(rings,14)
- if style in (24,26,28):
+ if style in (24,26,28,30,32):
   # Elliptical strands swept along cubic curves. The moving frame keeps
   # the UVs parallel with the lock even where the ponytail doubles back.
   def lock(points,width,depth,bone=21,steps=14,axis=(1,0,0)):
@@ -170,6 +171,46 @@ def model(sex,style):
     for k in range(6):
      lock([(.64*sign,18.88,.61), (1.08*sign,18.16-.136*k,.57-.11*k),
            (1.08*sign,17.95-.127*k,-.91),(.17*sign,18.85,-1.13)],.148,.122,axis=(0,1,0))
+  elif style in (30,32):
+   # Gather from the temples, keeping the roots below the ears.
+   for side in (-1,1):
+    for i in range(7):
+     f=i/6
+     lock([(.44*side,19,.64-f), (1.23*side,18.58-.65*f,.55-f),
+           (1.03*side,17.64-.37*f,-.82), ((.49 if style==30 else .94)*side,17.62,-.93)],.18,.14,axis=(0,1,0))
+    for k in range(3):
+     x=side*(.75+.09*k)
+     lock([(.46*side,19,.62),(x,18.42,1.12-.13*k),
+           (1.13*side,17.32,.85-.12*k),(side*(.83+.14*k),16.86-.21*k,1.11-.18*k)],.126,.083,14)
+   for i in range(9):
+    x=(i-4)*.165
+    h=18.51+.14*abs(x)+.07*np.cos(i*2.1)
+    lock([(.35+x*.5,19.2,.31),(.28+x*.86,19.08,1.03),
+          (x+.06,18.72,1.39-.55*x*x),(x-.17,h,1.31-.55*(x-.17)**2)],.14,.082)
+   if style==30:
+    # Koharu: three woven strands draped over one shoulder.
+    for i in range(9):
+     k=(i-4)/4
+     lock([(.58*k,18.94,-.54),(.88*k,18.57,-1.48),
+           (1.34+.42*k,16.8,-1.65),(1.31+.25*k,16.41,.76)],.21,.19,14)
+    for strand in range(3):
+     rings=[]
+     for t in np.linspace(0,1,82):
+      a=4.5*np.pi*t+strand*2*np.pi/3
+      w=np.interp(t,[0,.16,.76,.84,.91,1],[.56,1,.78,.38,.68,.01])
+      x=1.31-.40*t+.26*w*np.cos(a)
+      y=16.75-4.44*t+(.18 if sex=='male' else 0)
+      z=.39+1.48*np.sin(1.74*t)+.13*w*np.sin(2*a)
+      rings.append([([x+.225*w*np.cos(q),y,z+.195*w*np.sin(q)],(.16+.104*q,.12+.45*t)) for q in np.linspace(0,2*np.pi,11)])
+     loft(rings,14)
+   else:
+    # Suzume: paired low tails curling outward below the shoulders.
+    for side in (-1,1):
+     for k in range(10):
+      a=k*np.pi/5
+      x,z=np.cos(a),np.sin(a)
+      lock([(.77*side,17.97,-.74),((1.95+.54*x)*side,17.42,-1.29+.56*z),
+            ((1.22+.59*x)*side,14.36,-1.98+.61*z),((2.12+.32*x)*side,13.91+.43*z,-1.12+.39*z)],.197,.178,14,23)
   else:
    # Broken outline around the nape, cropped sideburns and swept bangs.
    for k in range(21):
@@ -182,11 +223,11 @@ def model(sex,style):
     lock([(.32+x*.55,19.29,.29),(.2+x,19.17,.89-.32*x*x),
           (x-.12,18.96,1.25-.48*x*x),(x-.27,18.67+.1*np.sin(k*2),1.23-.68*(x-.27)**2)],.14,.091)
  # Curved brush with an upswept tip and overlapping tapered guard locks.
- for lane in (range(-4,5) if nine else [0]):
+ for lane in np.arange(count)-(count-1)/2:
   def path(t):
    if nine:
     # Spread from one root. Curl each tip at a slightly different angle.
-    angle=lane*.555 + .18*np.sin(4*t+lane*.72)*t
+    angle=lane*{3:.78,6:.66,9:.555}[count] + .18*np.sin(4*t+lane*.72)*t
     reach=(8.55-.32*abs(lane))*t*abs(t)**.14
     return np.array([-.06+reach*np.sin(angle),10.18+reach*np.cos(angle)-1.24*np.sin(np.pi*t),-1.03-9.55*t])
    return np.array([-.06+1.85*t*t,10.18-4.15*np.sin(2.48*t)+.24*np.sin(2*np.pi*t),-1.03-9.55*t])
@@ -216,10 +257,10 @@ def model(sex,style):
  return np.c_[xyz,norm],np.c_[uv,uv,np.cross(norm,tangent),tangent],bones,f
 
 def chunk(t,payload):return s.pack('<HI',t,len(payload)+6)+payload
-def hair(sex,style,modeldata):
+def hair(sex,style,modeldata,name=None,bare=False):
  b=(root/f'data/character/hair/meshes/Haircut_{sex.title()}{16+style%2}.mesh').read_bytes()
  a,u,p,g,e,v=read(b)
- if style in (24,26,28):
+ if style in (24,26,28,30,32):
   v[0]=v[0].copy()
   x,y,z=v[0][:,:3].T
   cut=18.63+(.18 if sex=='male' else 0)
@@ -242,14 +283,15 @@ def hair(sex,style,modeldata):
   z-=blend*.23
  end=u+s.unpack_from('<I',b,u+2)[0]
  xyz,tex,bones,f=modeldata
+ if bare:v=[a[:0] for a in v]
  n=len(v[0]);total=n+len(bones)
  assert total<65536 and np.isfinite(tex).all()
- indices=b[p+6:g]+(f+n).astype('<u2').tobytes()
+ indices=(b"" if bare else b[p+6:g])+(f+n).astype('<u2').tobytes()
  geo=s.pack('<I',total)+b[g+10:g+112]
  for index,extra in enumerate((xyz,tex)):
   raw=np.vstack((v[index],extra)).astype('<f4')
   geo+=chunk(0x5200,s.pack('<HH',index,raw.strides[0])+chunk(0x5210,raw.tobytes()))
- weights=bytearray(b[e:end])
+ weights=bytearray(b[e:e+8]) if bare else bytearray(b[e:end])
  for i,bone in enumerate(bones):
   influences=[(bone,1.)]
   if bone==14:
@@ -267,11 +309,11 @@ def hair(sex,style,modeldata):
  a,u,p,g,e,v=read(result)
  assert len(v[0])==total and np.frombuffer(result[p+6:g],'<u2').max()<total
  assert all(t==0x4100 for t,i,j in chunks(result,e+8,u+s.unpack_from('<I',result,u+2)[0]))
- (out/f'{sex}{style}.mesh').write_bytes(result)
+ (out/((name or f'{sex}{style}')+'.mesh')).write_bytes(result)
 if __name__=='__main__':
  for sex in ['male','female']:
   face(sex)
-  for style in (*range(16,21),22,24,26,28):hair(sex,style,model(sex,style))
+  for style in (*range(16,21),22,24,26,28,30,32):hair(sex,style,model(sex,style))
  import xml.etree.ElementTree as ET
  editor=ET.parse(root/'data/editor/editor_data_human.xml')
  # Ranges relative to the new neutral face.

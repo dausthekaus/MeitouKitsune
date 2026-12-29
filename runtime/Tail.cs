@@ -22,6 +22,9 @@ public sealed class Tail : IPoseModifier
 
     public static void Install(Harmony harmony)
     {
+        harmony.Patch(AccessTools.Method(typeof(CharacterDraft),"Controls"),postfix:new HarmonyMethod(typeof(Tail),nameof(Controls)));
+        harmony.Patch(AccessTools.Method(typeof(CharacterDraft),"Set",new[]{typeof(EditorControl),typeof(int)}),prefix:new HarmonyMethod(typeof(Tail),nameof(Snap)));
+        harmony.Patch(AccessTools.Method(typeof(CharacterAppearance),"AddHairAndBeard"),postfix:new HarmonyMethod(typeof(Tail),nameof(Parts)));
         // Keep Kyuubi out of random hair rolls. OptionsFor also validates imported presets.
         var picker=AccessTools.Method(typeof(CharacterDraft),"OptionsFor");
         if(picker?.ReturnType==typeof(IReadOnlyList<GameRecord>) && picker.GetParameters().Length==4)
@@ -37,6 +40,42 @@ public sealed class Tail : IPoseModifier
         var reader=AccessTools.Method(typeof(OgreMeshReader),"ReadFile",new[]{typeof(string),typeof(bool)});
         if(reader!=null)harmony.Patch(reader,postfix:skin);
         harmony.Patch(AccessTools.Method(typeof(CharacterAppearance),"AddPoseWeights"),postfix:new HarmonyMethod(typeof(Tail),nameof(Face)));
+    }
+
+    const string Slider="Colas";
+    static int SnapCount(float n)=>n<2?1:n<4.5f?3:n<7.5f?6:9;
+    static void Controls(CharacterDraft __instance,EditorTab __0,ref IReadOnlyList<EditorControl> __result)
+    {
+        if(__0!=EditorTab.Hair || __instance.Race?.StringId!="1-Meitou Kitsune.mod")return;
+        int initial=__instance.Record.Strings.GetValueOrDefault("hair style") is "27-Meitou Kitsune.mod" or "28-Meitou Kitsune.mod"?9:1;
+        __result=new List<EditorControl>(__result){new EditorControl(Slider,EditorControlKind.Slider,1,9,initial)};
+    }
+    static void Snap(CharacterDraft __instance,EditorControl __0,ref int __1)
+    {
+        if(__0.Label!=Slider || __instance.Race?.StringId!="1-Meitou Kitsune.mod")return;
+        int old=__instance.Value(__0);
+        __1=(old,__1) switch{(3,2)=>1,(3,4)=>6,(6,5)=>3,(6,7)=>9,(9,8)=>6,_=>SnapCount(__1)};
+    }
+    static void Parts(GameDatabase __0,CharacterAppearance __1,AppearanceFile __2)
+    {
+        // Old presets retain their original count. A helmet may hide the hair independently.
+        if(__1.Race?.StringId!="1-Meitou Kitsune.mod" || __2==null ||
+           !__2.Floats.TryGetValue(Slider,out float value))return;
+        const string folder="./mods/Meitou Kitsune/";
+        var tailPath=folder+"InariTail_"+SnapCount(value)+".mesh";
+        if(__1.Hair==null){
+            if(__0.Find("2-Meitou Kitsune.mod") is {} tint)
+                __1.Parts.Add(new CharacterPart{Record=tint,Mesh=tailPath,Field=__1.Female?"mesh female":"mesh",
+                    Mode=AttachMode.SharedSkeleton,Slot=AttachSlot.Hair});
+            return;
+        }
+        int index=__1.Parts.FindIndex(p=>p.Record==__1.Hair);
+        if(index<0)return;
+        var part=__1.Parts[index];
+        var path=part.Mesh.Replace('\\','/');
+        if(!path.StartsWith(folder,StringComparison.OrdinalIgnoreCase))return;
+        __1.Parts[index]=part with {Mesh=folder+"InariHair_"+Path.GetFileName(path)};
+        __1.Parts.Add(part with {Mesh=tailPath});
     }
 
     static void EditorHair(GameDatabase __0, GameRecord __1, EditorControlKind __3, ref IReadOnlyList<GameRecord> __result)
@@ -141,7 +180,7 @@ public sealed class Tail : IPoseModifier
     {
         if(!string.Equals(Path.GetFileName(Path.GetDirectoryName(__0)),"Meitou Kitsune",StringComparison.OrdinalIgnoreCase))return;
         var name=Path.GetFileNameWithoutExtension(__0).ToLowerInvariant();
-        if(name is not ("male24" or "female24" or "male26" or "female26" or "male28" or "female28" or "male22" or "female22" or "male16" or "male17" or "male18" or "male19" or "male20" or "female20" or "female16" or "female17" or "female18" or "female19"))return;
+        if(name is not ("inaritail_1" or "inaritail_3" or "inaritail_6" or "inaritail_9" or "male30" or "female30" or "male32" or "female32" or "male24" or "female24" or "male26" or "female26" or "male28" or "female28" or "male22" or "female22" or "male16" or "male17" or "male18" or "male19" or "male20" or "female20" or "female16" or "female17" or "female18" or "female19"))return;
         foreach(var part in __result.SubMeshes){
             // Some releases delegate the one-argument overload to the two-argument one.
             if(part.BoneAssignments.Exists(w=>w.BoneIndex>=Start))continue;

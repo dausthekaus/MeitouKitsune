@@ -1,6 +1,41 @@
-# Meitou Kitsune 0.15.0 · uso personal
+# Meitou Kitsune 0.21.0 · uso personal
 
 Proyecto privado. El repositorio contiene el código fuente, las pruebas y las herramientas de construcción. Los recursos derivados del juego y los paquetes instalables se generan localmente.
+
+## Versión 0.21.0 · Colas y peinados
+
+En **Meitou Client**, abre la pestaña Hair del editor Kitsune. El control **Colas** permite elegir 1, 3, 6 o 9. El valor se guarda con la apariencia y se puede cambiar de peinado sin perderlo. Los presets sin valor explícito conservan la cantidad del peinado original. En Kenshi clásico se usan las mallas combinadas de siempre, sin el control adicional.
+
+**Koharu** lleva una trenza lateral y **Suzume** dos coletas bajas. Ambos están disponibles para los dos sexos. El santuario utiliza un material mate sin emisión y una textura propia de piedra basada en la paleta de la arenisca local.
+
+## Versión 0.20.0 · Bendición de Inari
+
+Al terminar un **Santuario de Inari** en un asentamiento propio, sus estaciones de fabricación, procesamiento, fundición, investigación y cosecha trabajan un **20 % más rápido**. Los personajes del jugador de cualquier raza ganan **10 % más de experiencia** dentro del radio del asentamiento. El crecimiento de los cultivos, el transporte y la construcción mantienen su velocidad normal.
+
+La bendición funciona con Meitou Client, sin electricidad ni personal. Varios santuarios en el mismo puesto dan el mismo beneficio que uno. Al desmontar el último, el efecto cesa. Los santuarios de Sinoria y del Bosque Oculto no otorgan la bonificación.
+
+## Versión 0.19.0 · Caravanas de Sinoria
+
+| Mercancía | Tienda en Sinoria | Peso | Compra | Venta UC | Venta Reino Shek |
+|---|---|---:|---:|---:|---:|
+| Bastimentos Kitsune | Almacén de la Bahía (Emi) | 3 kg | 900 | 2.025 | 2.250 |
+| Caja de hojas afiladas | Forja de las Mareas (Ren) | 8 kg | 1.800 | 3.600 | 4.500 |
+
+Los precios son referencias en cats. Cada tienda recibe entre 5 y 20 unidades de su mercancía de exportación por reposición de 24 horas en Meitou. Si actualizas una partida, cierra el intercambio y sal de la tienda para permitir la reposición. Los fardos y las cajas son mercancías selladas. No se pueden comer ni equipar. Los márgenes dependen de la facción que controla la ciudad, la tienda y la procedencia de la mercancía.
+
+En las puertas de las Ciudades Unidas los samuráis reaccionan a la bolsa del grupo (menos de 1.000, entre 1.000 y 19.999 o desde 20.000 cats). Sus controles habituales tienen prioridad. Si habla una Kitsune, ciertos controles permiten elegir **[Kitsune · Regatear]** por el 75 % de la tarifa. El guardia puede rechazar el soborno, denunciarlo o pedir más. La rebaja de un acuerdo de contrabando solo cubre el primer pago.
+
+## Versión 0.17.0 · Ofrendas y puertas de Okran
+
+En partidas nuevas, «Sinoria · Las hojas del norte» empieza con +75 de relación con los Custodios. Kiria acepta ofrendas de 1.000, 5.000 y 15.000 cats a cambio de +2, +10 y +30 respectivamente, tanto de visitantes como de Kitsune.
+
+En Meitou, los centinelas de las puertas urbanas de la Nación Sagrada pueden interceptar a una Kitsune que vean sin escolta. Para que la dejen pasar, necesita un hombre Greenlander o Scorchlander de su escuadra, libre, consciente y a 60 unidades o menos. Puedes retirarte, pedir explicaciones o desafiar al guardia e iniciar combate. El control depende de la detección y los eventos de diálogo. No bloquea físicamente la puerta ni concede inmunidad a los controles normales.
+
+## Versión 0.16.0 · El Almacén de la Bahía
+
+Emi puede vender la máscara ceremonial de Sinoria y las dos piezas de la marea azul (kosode y hakama), además del conjunto rojo. Las piezas se sortean por separado al reponerse el inventario.
+
+Las tablas de palabras de Kenshi usan «Kitsune» para el interlocutor en `/RACENAME/` y `/RACENAMEHIVE/`, y para quien habla en `/MERACE/`. Se conservan las demás razas y las menciones literales de «Human». Estos cambios usan FCS y no requieren actualizar Kenshi Origins.
 
 ## Versión 0.15.0 · Ran sale de viaje
 
@@ -18,13 +53,13 @@ El paquete principal reúne la raza, la aldea de Sinoria, Mikoto en The Hub y el
 
 Retira **Meitou Kitsune Village** de la lista activa y guarda su carpeta fuera de mods antes de instalar a mano. Los identificadores de la aldea han cambiado. Empieza una partida nueva y conserva una copia de la versión anterior para abrir partidas antiguas. Una partida con ediciones de nivel guardadas puede volver a superponer edificios.
 
-Se distribuyen **MeitouKitsune-0.15.0.zip** y, opcionalmente, **MeitouKitsuneOrigins-0.15.0.zip**.
+Se distribuyen **MeitouKitsune-0.21.0.zip** y, opcionalmente, **MeitouKitsuneOrigins-0.21.0.zip**.
 
 ## Instalar desde el ZIP
 
 Con el juego cerrado, extraer el ZIP en la carpeta `Kenshi/mods/`. Comprobar que existe `Kenshi/mods/Meitou Kitsune/Meitou Kitsune.mod`. Si se restaura una versión anterior, guardar primero la carpeta instalada fuera de `mods/` para evitar mezclar versiones.
 
-Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir el grupo Kitsune y seleccionar Aki, Yuki, Kaede, Sora, Inari, Hibiki, Rin o Kyuubi. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
+Activar Meitou Kitsune en el lanzador. En una partida nueva sin raza forzada, elegir el grupo Kitsune y seleccionar Aki, Yuki, Kaede, Sora, Inari, Hibiki, Rin, Koharu, Suzume o Kyuubi. Probar ambos sexos, brillo, saturación, giro de la cabeza, carrera, sigilo y cascos. Evitar guardar sobre una partida anterior durante las pruebas.
 
 Las mallas se generan localmente a partir de Kenshi. Los rostros usan las poses originales y las orejas humanas quedan reducidas. Las orejas de zorro y la cola comparten la textura y el tinte del peinado. La cola sigue la pelvis en Kenshi clásico y tiene seis segmentos animados en Meitou. Al ocultar el cabello pueden desaparecer ambas piezas. La opción sin peinado puede tener el mismo efecto. El render local aproxima materiales y luces.
 
@@ -35,6 +70,7 @@ Usar un clon de `MeitouClient` en `../MeitouClient` para el lector FCS y `../Dor
 Para reconstruir desde esta carpeta con Kenshi instalado, Python con NumPy y Pillow, .NET 10 y Blender con Kenshi IO Tools, ejecutar en orden
 
     python mesh.py
+    python split_tails.py
     python atlas.py
     python miko.py
     python kitsune_mask.py
@@ -99,7 +135,7 @@ Inari usa el ancho y las comisuras de la boca base, con un relieve suave que def
 
 ## Versión 0.7.0 · Santuario de Inari
 
-Monumento decorativo en EXTERIOR. Usa 16 materiales de construcción, 8 placas de hierro y 2 componentes eléctricos. La tecnología inicial estándar lo habilita para cualquier raza. Los inicios personalizados que omitan `_Default Start` pueden requerir un parche. Colócalo en terreno llano dentro de tu base. Fuera de ella puede fundar un puesto. El torii tiene colisiones laterales independientes. El altar y sus peldaños son decorativos.
+Santuario en EXTERIOR. Usa 16 materiales de construcción, 8 placas de hierro y 2 componentes eléctricos. La tecnología inicial estándar lo habilita para cualquier raza. Los inicios personalizados que omitan `_Default Start` pueden requerir un parche. Colócalo en terreno llano dentro de tu base. Fuera de ella puede fundar un puesto. El torii tiene colisiones laterales independientes. El altar y sus peldaños son decorativos.
 
 [Sinoria](PUEBLO.md) se distribuye en el ZIP principal a partir de la versión 0.13.0.
 
@@ -161,7 +197,7 @@ El instalador local usa `python deploy.py --origins` para instalar y activar el 
 
 Mikoto espera a su caravana en The Hub. El juego genera su grupo entre los visitantes de la taberna. El archivo de apariencia procede de `Sinoria/presets/Mikoto.bod2`. Al generar la copia para el juego se quita el origen de jugador. Sus pistas son gratuitas y el reclutamiento cuesta 6.000 cats.
 
-La máscara ceremonial usa el espacio de casco y deja visible el pelo. Solo se genera en el equipo de Christina, Fumika, Koharu y Hotaru. Es transferible y no se vende. Para generar la vista previa, ejecutar `python mask_preview.py` después de compilar.
+La máscara ceremonial usa el espacio de casco y deja visible el pelo. Solo se genera en el equipo de Christina, Fumika, Koharu y Hotaru. Es transferible y desde la versión 0.16.0 también puede venderla Emi. Para generar la vista previa, ejecutar `python mask_preview.py` después de compilar.
 
 ## Versión 0.12.0 · Kyuubi
 

@@ -54,6 +54,32 @@ static class SinoriaTest {
            !db.Find(Id(81)).GetReferences("clothing").Any(r=>r.TargetStringId=="18-Meitou Kitsune.mod"))
             throw new Exception("Miko healer");
         var dialogues=new DialogueDatabase(db);
+        foreach(var greeting in dialogues.Node(Id(120)).Children)
+            if(!greeting.Children.Any(child=>child.StringId==Id(1500)))throw new Exception("Missing temple offer");
+        if(start.FactionRelations.Single(r=>r.Id==Id(1)).V0!=75)
+            throw new Exception("Sinoria alliance");
+        foreach(var (n,cost,gain) in new[]{(1504,1000,2),(1506,5000,10),(1508,15000,30)}){
+            var offer=dialogues.Node(Id(n));
+            var paid=offer.Children.Single();
+            foreach(var line in new[]{offer,paid})
+                if(!line.Conditions.Any(c=>c.Condition==2 && c.CompareBy==2 && c.Value==cost))
+                    throw new Exception("Kiria funds");
+            if(paid.Cost!=cost || paid.Effects.Single().Action!=8 || paid.ChangeRelations.Single()!=(Id(1),gain))
+                throw new Exception("Kiria donation");
+        }
+        foreach(string template in new[]{"18881-rebirth.mod","97858-rebirth.mod"}){
+            var guardTalk=dialogues.SetFor("18880-rebirth.mod",template,true,false,false);
+            if(!guardTalk.For(3).Any(d=>d.StringId==Id(1520)) || !guardTalk.For(1).Any(d=>d.StringId==Id(1521))
+                || !guardTalk.For(3).Any(d=>d.StringId=="53178-Dialogue.mod"))
+                throw new Exception("Holy guard dialogue "+template);
+        }
+        if(!MeitouKitsune.Escort.CanVouch("17-gamedata.quack",3600) ||
+           !MeitouKitsune.Escort.CanVouch("18019-gamedata.base",20) ||
+           MeitouKitsune.Escort.CanVouch("1-Meitou Kitsune.mod",1) ||
+           MeitouKitsune.Escort.CanVouch("17-gamedata.quack",3601) ||
+           dialogues.Node(Id(1522)).Effects.Single().Action!=2 || dialogues.Node(Id(1531)).Effects.Single().Action!=55)
+            throw new Exception("Holy gate policy");
+        Console.WriteLine("Kiria, start alliance and holy gate events OK");
         var hub=TownData.From(db.Find(RoadLine.Hub));
         if(hub.BarSquads.Count(s=>s.Id==Id(91))!=1 || !hub.BarSquads.Any(s=>s.Id=="58290-Dialogue.mod") ||
            !db.Find(Id(90)).GetBool("unique") || SquadTemplate.From(db.Find(Id(91))).Squad.Single().Id!=Id(90))
@@ -73,7 +99,7 @@ static class SinoriaTest {
         const string mask="25-Meitou Kitsune.mod";
         if(db.Find(mask).GetInt("slot")!=3 || db.Find(mask).GetBool("hide hair",true) ||
            !file.Records.Where(r=>r.References.Values.SelectMany(t=>t).Any(t=>t.TargetStringId==mask))
-            .Select(r=>r.StringId).ToHashSet().SetEquals(new[]{Id(6),Id(79),Id(80),Id(81)}))
+            .Select(r=>r.StringId).ToHashSet().SetEquals(new[]{Id(6),Id(75),Id(79),Id(80),Id(81)}))
             throw new Exception("Ceremonial mask distribution");
         Console.WriteLine("Mikoto OK, The Hub, preset, recruitment, ceremonial mask");
         var visit=dialogues.SetFor(Id(93),Id(94),false,false,false).For(1).Single();
@@ -136,6 +162,19 @@ static class SinoriaTest {
         if(selection.Group.StringId!="24-Meitou Kitsune.mod" || selection.Races.Count!=1 ||
            dialogues.RaceMatches("17-gamedata.quack",fox) || dialogues.RaceMatches(fox,"17-gamedata.quack"))
             throw new Exception("Race group");
+        foreach(var token in new[]{"RACENAME","RACENAMEHIVE","MERACE"}){
+            var lines=dialogues.WordSwap(token).Children;
+            string Resolve(string speaker,string listener)=>lines.First(line=>
+                (line.MyRace.Count==0 || dialogues.RaceMatches(speaker,line.MyRace)) &&
+                (line.TargetRace.Count==0 || dialogues.RaceMatches(listener,line.TargetRace))).Texts.First();
+            const string human="17-gamedata.quack";
+            bool self=token=="MERACE";
+            if(Resolve(self?fox:human,self?human:fox)!="Kitsune" ||
+               !Resolve(self?human:fox,self?fox:human).Equals("human",StringComparison.OrdinalIgnoreCase) ||
+               !lines.Any(l=>l.Texts.Any(t=>t.Equals("shek",StringComparison.OrdinalIgnoreCase))))
+                throw new Exception("Race word swap "+token);
+        }
+        Console.WriteLine("Kitsune, Human and Shek word swaps OK");
         foreach(int person in new[]{6,79,80,81}){
             int first=person==6?21:18;
             var gear=db.Find(Id(person)).GetReferences("clothing").Select(r=>r.TargetStringId);
@@ -173,6 +212,46 @@ static class SinoriaTest {
                     !look.Female || (person==6 && look.HairColour.Z<2*look.HairColour.X) || (person==5 && look.HairColour.X<3*look.HairColour.Y)) throw new Exception("NPC appearance");
             }
         }
+        var shop=VendorList.From(db,db.Find(Id(75)));
+        if(!db.Find(Id(58)).GetReferences("vendors").Any(v=>v.TargetStringId==shop.Id) ||
+            !shop.Entries.Where(e=>e.Type==FcsRecordType.Armour && e.Weight>0).Select(e=>e.Id)
+                .ToHashSet().SetEquals(new[]{18,19,21,22,25}.Select(i=>i+"-Meitou Kitsune.mod")))
+            throw new Exception("Emi ceremonial stock");
+        Console.WriteLine("Emi stocks both Miko outfits and ceremonial mask");
+        foreach(var (seller,list,item,opening,question,unit,uc,shek) in new[]{
+            (58,1601,1600,210,1608,900,2025,2250),(44,1607,1606,130,1604,1800,3600,4500)}){
+            var goods=Id(item);
+            var trader=SquadTemplate.From(db.Find(Id(seller)));
+            if(trader.VendorsRefreshTime!=24 || trader.Vendors.Count!=2 || !trader.Vendors.Any(v=>v.Id==Id(list)) ||
+               VendorList.From(db,db.Find(Id(list))).Entries.Single().Id!=goods || !db.Find(goods).GetBool("trade item") ||
+               trader.Vendors.SelectMany(v=>VendorList.From(db,db.Find(v.Id)).Entries).Any(e=>e.Id==Id(item==1600?1606:1600)))
+                throw new Exception("Export stock "+seller);
+            if(dialogues.Node(Id(opening)).Children.Any(g=>!g.Children.Any(c=>c.StringId==Id(question))))
+                throw new Exception("Missing route dialogue "+seller);
+            int priceBase=ItemValue.Of(db,db.Find(goods),0,true,PriceConstants.FromDatabase(db));
+            foreach(var (owner,target) in new[]{("defaultEmpireFactionSID",uc),("11624-Dialogue (10).mod",shek)}){
+                var culture=TradeCulture.From(db,FactionData.From(db.Find(owner)).TradeCulture);
+                if(culture==null || !culture.TryPrice(goods,out float mult) || priceBase!=unit || priceBase*mult!=target)
+                    throw new Exception("Cargo price "+owner);
+                Console.WriteLine($"{db.Find(goods).Name} {owner} {priceBase} -> {priceBase*mult}");
+            }
+        }
+        var counts=Enumerable.Range(1,512).Select(i=>MeitouKitsune.Escort.ExportCount(16,i)).ToHashSet();
+        if(!counts.SetEquals(Enumerable.Range(5,16)))throw new Exception("Export range");
+        var samurai=dialogues.SetFor("52328-rebirth.mod","1196-gamedata.base",true,false,false);
+        if(!samurai.For(3).Any(d=>d.StringId==Id(1610)) || !samurai.For(3).Any(d=>d.StringId=="9657-Dialogue.mod"))
+            throw new Exception("Empire searches");
+        foreach(var (parent,n,price) in new[]{(6698,1620,1500),(52154,1621,1500),(9473,1622,1500),(52164,1623,1500),
+                (9499,1624,1500),(9490,1625,1500),(52457,1626,1875),(52503,1627,2250),(53950,1628,375),(53952,1629,375)}){
+            var deal=dialogues.Node(parent+"-Dialogue.mod").Children.Single(c=>c.StringId==Id(n));
+            if(!deal.TargetRace.SetEquals(new[]{fox}) || !deal.MyFaction.Contains("defaultEmpireFactionSID") ||
+               !deal.Conditions.Any(c=>c.Condition==2 && c.CompareBy==2 && c.Value==price) ||
+               !deal.Children.Any(c=>c.Cost==price) || deal.Children.Any(c=>c.Cost>0 && c.Cost!=price))
+                throw new Exception("Counteroffer "+n);
+            if(n==1620 && !deal.Children.Any(c=>c.StringId=="9479-Dialogue.mod"))
+                throw new Exception("Missing honest guard");
+        }
+        Console.WriteLine("UC counteroffers and gate searches OK");
         var stock=VendorList.From(db,db.Find(Id(40)));
         if(stock.Entries.Count!=9 || stock.Manufacturers.Single().Id!="1070-gamedata.base")
             throw new Exception("Katana inventory");

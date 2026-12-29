@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using Meitou.Data.Gameplay;
+using Meitou.Simulation.Trading;
 using Meitou.Simulation;
 using Meitou.Data.Gameplay.Dialogue;
 using Meitou.Simulation.Dialogue;
@@ -17,6 +19,9 @@ public static class Escort
 
     public static void Install(Harmony harmony)
     {
+        var roll=AccessTools.Method(typeof(ShopFiller),"Roll");
+        if(roll?.ReturnType==typeof(ShopFill))
+            harmony.Patch(roll,postfix:new HarmonyMethod(typeof(Escort),nameof(StockExports)));
         // A saved tag normally takes precedence over the character's FCS personality.
         foreach(string name in new[]{"Of","Peek"}){
             var read=AccessTools.Method(typeof(Personality),name,
@@ -34,10 +39,47 @@ public static class Escort
         join=(Join)method.CreateDelegate(typeof(Join));
     }
 
+    public static int ExportCount(ulong seed,int fills){
+        // Keep restocks deterministic without advancing the game's random stream.
+        ulong x=unchecked(seed+0x9E3779B97F4A7C15UL*(ulong)fills);
+        x=unchecked((x^(x>>30))*0xBF58476D1CE4E5B9UL);
+        return 5+(int)((x^(x>>27))&15);
+    }
+
+    static void StockExports(Shop __0,SquadTemplate __1,ulong seed,ShopFill __result){
+        string product=__1.Id switch {
+            "10044-Meitou Kitsune.mod"=>"11606-Meitou Kitsune.mod",
+            "10058-Meitou Kitsune.mod"=>"11600-Meitou Kitsune.mod",
+            _=>null
+        };
+        if(product==null)return;
+        // Normalize only the dedicated vendor list. Keep the original weapon rolls.
+        var stock=__result.Units;
+        var bundle=stock.Find(item=>item.Record==product);
+        if(bundle==null)return;
+        stock.RemoveAll(item=>item.Record==bundle.Record);
+        bundle.Quantity=ExportCount(product=="11606-Meitou Kitsune.mod"?seed^1606UL:seed,__0.Fills);
+        stock.Insert(0,bundle);
+    }
+
     // Private greeting requires Christina herself. The price also covers her nearby squad.
     static bool RanVisit(World __0, DialogueNode __2, CharacterId __3, CharacterId __4,ref bool __result)
     {
         var key=__2.Record.StringId;
+        // Vanilla target-race matching can switch to a nearby squadmate. Only
+        // the actual Kitsune speaker may make the discounted counteroffer.
+        if(key is "11612-Meitou Kitsune.mod" or "11613-Meitou Kitsune.mod" or "11614-Meitou Kitsune.mod" ||
+           key.Length==24 && key.StartsWith("1162",StringComparison.Ordinal) && key.EndsWith("-Meitou Kitsune.mod",StringComparison.Ordinal)){
+            if(__0.Characters.TryResolveNext(__4,out int visitorSlot) &&
+               __0.Characters.Cold(visitorSlot) is {IsPlayer:true} visitorCold && visitorCold.Race?.StringId=="1-Meitou Kitsune.mod")return true;
+            __result=false;
+            return false;
+        }
+        if(key is "11522-Meitou Kitsune.mod" or "11524-Meitou Kitsune.mod" or "11525-Meitou Kitsune.mod" or "11533-Meitou Kitsune.mod"){
+            __result=HolyCheckpoint(__0,__3,__4,key is "11524-Meitou Kitsune.mod" or "11533-Meitou Kitsune.mod",
+                key is "11522-Meitou Kitsune.mod" or "11524-Meitou Kitsune.mod");
+            return false;
+        }
         if(key!=SinoriaIds.RanGreeting && key!=SinoriaIds.RanDiscount)return true;
         var chars=__0.Characters;
         __result=false;
@@ -54,6 +96,27 @@ public static class Escort
         }
         return false;
     }
+
+    static bool HolyCheckpoint(World world,CharacterId guard,CharacterId visitor,bool permit,bool sight){
+        var table=world.Characters;
+        if(!table.TryResolveNext(guard,out int g) || table.Cold(g) is not {IsPlayer:false} sentry ||
+           world.Squads.Find(sentry.SquadId) is not {} post || post.TemplateId is not ("18881-rebirth.mod" or "97858-rebirth.mod") ||
+           (sight && post.Leader!=guard) || !table.TryResolveNext(visitor,out int v) ||
+           table.Cold(v) is not {IsPlayer:true} fox || fox.Race?.StringId!="1-Meitou Kitsune.mod" ||
+           !fox.CarriedBy.IsNone || fox.Medical?.Incapacitated==true || fox.IsImprisoned ||
+           world.Squads.Find(fox.SquadId) is not {} squad)return false;
+        foreach(var id in squad.Members){
+            if(!table.TryResolveNext(id,out int i) || table.Cold(i) is not {IsPlayer:true} man ||
+               man.Faction!=fox.Faction || man.Appearance?.Female!=false || man.Medical?.Incapacitated!=false ||
+               man.IsImprisoned || !man.CarriedBy.IsNone || (int)man.InSomething!=0)continue;
+            if(CanVouch(man.Race?.StringId,System.Numerics.Vector3.DistanceSquared(table.Next[v].Position,table.Next[i].Position)))
+                return permit;
+        }
+        return !permit;
+    }
+
+    public static bool CanVouch(string race,float distanceSquared)=>
+        race is "17-gamedata.quack" or "18019-gamedata.base" && distanceSquared<=60*60;
 
     static bool InariKind(CharacterCold __3,ref int __result)
     {

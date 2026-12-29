@@ -1,10 +1,10 @@
 using Meitou.Data.Fcs;
 var data=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)+"/.local/share/Steam/steamapps/common/Kenshi/data/";
-var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head || r.StringId is "55395-rebirth.mod" or "2189-gamedata.base" or "2159-gamedata.base" or "2187-gamedata.base")).ToArray();
+var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.SelectMany(path=>FcsReader.ReadFile(data+path).Records.Where(r=>r.RecordType is FcsRecordType.Race or FcsRecordType.Attachment or FcsRecordType.RaceGroup or FcsRecordType.Head || r.StringId is "585-gamedata.base" or "55395-rebirth.mod" or "2189-gamedata.base" or "2159-gamedata.base" or "2187-gamedata.base")).ToArray();
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.15.0",Version=13,NextId=32};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.21.0",Version=21,NextId=34};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();
@@ -138,14 +138,28 @@ var nine=Clone("2644-clothes_v2.mod",27,"Kitsune Kyuubi");
 nine.Filenames["mesh"]=prefix+"male22.mesh";
 nine.Filenames["mesh female"]=prefix+"female22.mesh";
 // Ran's personal bob stays outside the race pool. The other styles are single-tail.
-foreach(var (id,style,title) in new[]{(28,24,"Ran"),(29,26,"Hibiki"),(30,28,"Rin")}){
+foreach(var (id,style,title) in new[]{(28,24,"Ran"),(29,26,"Hibiki"),(30,28,"Rin"),(32,30,"Koharu"),(33,32,"Suzume")}){
     var cut=Clone("2644-clothes_v2.mod",id,"Kitsune "+title);
     cut.Filenames["mesh"]=prefix+$"male{style}.mesh";
     cut.Filenames["mesh female"]=prefix+$"female{style}.mesh";
     if(id!=28)hairs.Add(new(cut.StringId,100,0,0));
 }
-if(file.Records.Count!=31)throw new InvalidDataException("Core records");
+if(file.Records.Count!=33)throw new InvalidDataException("Core records");
+var provisions=Clone("585-gamedata.base",11600,"Bastimentos Kitsune");
+provisions.Strings["description"]="Arroz tostado, caldo seco y ciruelas en sal, envueltos en tela encerada bajo el sello del Almacén de la Bahía. En las Ciudades Unidas los sirven en las mesas nobles. Los intendentes shek pagan aún más por un fardo intacto. Mercancía de caravana, no se consume.";
+provisions.Ints["value"]=1500;
+provisions.Ints["stackable"]=5;
+provisions.Floats["weight kg"]=3;
+provisions.Bools["trade item"]=true;
+var crate=Clone("585-gamedata.base",11606,"Caja de hojas afiladas");
+crate.Strings["description"]="Hojas de katana sin montar, aceitadas y separadas con listones de cedro. Ren ha marcado cada espiga con el sello de la Forja de las Mareas. Los armeros de las Ciudades Unidas y del Reino Shek compran la caja entera. Mercancía de caravana.";
+crate.Ints["value"]=3000;
+crate.Ints["stackable"]=2;
+crate.Floats["weight kg"]=8;
+crate.Filenames["icon"]="./data/items/icons/steel bars.png";
+crate.Bools["trade item"]=true;
 Sinoria.Build(file);
+Sinoria.Commerce(file,data);
 var group=new FcsRecord{StringId="24-Meitou Kitsune.mod",Name="Kitsune",RecordType=FcsRecordType.RaceGroup,Flags=16};
 group.References["races"]=[new(race.StringId,0,0,0)];
 file.Records.Add(group);

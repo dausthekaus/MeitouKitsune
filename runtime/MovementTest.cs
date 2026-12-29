@@ -72,9 +72,9 @@ static class MovementTest {
             throw new Exception("Kyuubi preset import");
         Console.WriteLine("Kyuubi "+sex+" editor and preset OK");
         if(options.Any(r=>r?.StringId=="28-Meitou Kitsune.mod") ||
-           !new[]{29,30}.All(id=>options.Any(r=>r?.StringId==id+"-Meitou Kitsune.mod")))
+           !new[]{29,30,32,33}.All(id=>options.Any(r=>r?.StringId==id+"-Meitou Kitsune.mod")))
             throw new Exception("Ran exclusivity / extra cuts");
-        foreach(int style in new[]{16,17,18,19,20,22,24,26,28}){
+        foreach(int style in new[]{16,17,18,19,20,22,24,26,28,30,32}){
             var mesh=OgreMeshReader.ReadFile(Path.GetFullPath($"mod/Meitou Kitsune/{sex}{style}.mesh"));
             var weights=mesh.SubMeshes.Single().BoneAssignments;
             var overload=typeof(OgreMeshReader).GetMethod("ReadFile",new[]{typeof(string),typeof(bool)});
@@ -85,6 +85,26 @@ static class MovementTest {
             }
             if(weights.Max(w=>w.BoneIndex)!=35||weights.GroupBy(w=>w.VertexIndex).Any(g=>Math.Abs(g.Sum(w=>w.Weight)-1)>.001))throw new Exception("weights");
         }
+        var tailSlider=editor.Controls(EditorTab.Hair).Single(c=>c.Label=="Colas");
+        if(editor.Value(tailSlider)!=9)throw new Exception("Kyuubi default");
+        foreach(int count in new[]{1,3,6,9}){
+            editor.Set(tailSlider,count);
+            foreach(int id in new[]{2,3,4,5,14,29,30,32,33,27}){
+                editor.SetOption(hair,options.ToList().FindIndex(r=>r?.StringId==id+"-Meitou Kitsune.mod"));
+                var saved=editor.Export().Records.Single();
+                if(!editor.Import(saved) || editor.Value(tailSlider)!=count)throw new Exception("tail count import");
+                var load=new Loadout{Seed=2,Female=female,Race=race,Appearance=new AppearanceFile{Record=saved}};
+                var splitLook=CharacterAppearance.Build(db,steam+"common/Kenshi/",race.StringId,new CharacterOptions{Loadout=load});
+                var paths=splitLook.Parts.Select(p=>p.Mesh).ToArray();
+                if(paths.Count(p=>p.Contains("InariHair_"+sex))!=1 || paths.Count(p=>p.EndsWith("InariTail_"+count+".mesh"))!=1)
+                    throw new Exception("tail count "+count+" "+string.Join(",",paths));
+                foreach(var path in paths.Where(p=>p.Contains("Inari"))){
+                    var piece=OgreMeshReader.ReadFile(Path.GetFullPath("mod/Meitou Kitsune/"+Path.GetFileName(path))).SubMeshes.Single();
+                    if(piece.BoneAssignments.Any(b=>b.BoneIndex==35)!=path.Contains("InariTail_"))throw new Exception("split weights");
+                }
+            }
+        }
+        Console.WriteLine("Tail count 1/3/6/9, styles, animation and preset OK "+sex);
         var palette=new Matrix4x4[36];
         var scratch=rig.Rent();
         var sizes=Enumerable.Repeat(Vector3.One,30).ToArray();

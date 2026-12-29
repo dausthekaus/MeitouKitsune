@@ -35,11 +35,22 @@ if __name__=='__main__':
         if i in (3,4,8,9,10,15):
             bare=np.clip((noise(55)+noise(10)+wear*2-1.55)*1.7,0,1)[:,:,None]
             rgb=rgb*(1-bare)+bare*([102,87,66]+tone[:,:,None])
+        # Match the local wall sandstone palette, with independent strata and erosion.
+        if i in (0,1,13):
+            source=Path.home()/'.local/share/Steam/steamapps/common/Kenshi/data/buildings/materials/wall_sandstone.dds'
+            with Image.open(source) as wall:
+                stone=np.asarray(wall.convert('RGB')).mean((0,1))
+            strata=noise(12)*5+noise(37)*3+y+np.sin(x/57)*6
+            beds=np.interp(strata%47,[0,2,5,36,45,47],[-17,-11,3,0,-8,-17])
+            grain=grain*.68+beds+noise(6)*8-pits*9
+            rgb=stone*{0:.73,1:.86,13:.81}[i]+(grain+wear*6)[:,:,None]
+        else:
+            rgb*=.84
         img=Image.fromarray(rgb.clip(0,255).astype('uint8'))
-        img.putalpha(24 if i in (0,1,5,6,7) else 52)
+        img.putalpha(0 if i in (0,1,13) else 9)
         d.paste(img,pos)
-        a,b=np.gradient(grain*(1.7 if i<2 else .4))
-        normal=np.stack([128-b,128+a,254-a*a/255-b*b/255,np.full_like(a,112 if i==7 else 24 if light else 0)],2)
+        a,b=np.gradient(grain*(.79 if i in (0,1,13) else .36))
+        normal=np.stack([128-b,128+a,254-a*a/255-b*b/255,np.zeros_like(a)],2)
         n.paste(Image.fromarray(normal.clip(0,255).astype('uint8')),pos)
     save(d,'Inari_D.dds')
     save(n,'Inari_N.dds')
