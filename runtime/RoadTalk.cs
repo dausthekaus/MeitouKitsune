@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Numerics;
@@ -12,7 +13,7 @@ using Meitou.Simulation.Population;
 
 namespace MeitouKitsune;
 
-public sealed class RoadTalk
+public sealed partial class RoadTalk
 {
     static readonly ConditionalWeakTable<World,RoadTalk> states=new();
     static MethodInfo start;
@@ -25,15 +26,40 @@ public sealed class RoadTalk
         var busy=AccessTools.Method(type,"Talking");
         var ready=AccessTools.Method(type,"Awake");
         var step=AccessTools.Method(type,"SlowWorld");
-        if(start==null || busy==null || ready==null || step==null || start.GetParameters().Length is not (8 or 9))return;
+        if(start==null || busy==null || ready==null || step==null || start.GetParameters().Length is not (8 or 9 or 10))return;
         talking=(Func<DialogueSystem,CharacterId,bool>)busy.CreateDelegate(typeof(Func<DialogueSystem,CharacterId,bool>));
         awake=(Func<CharacterTable,int,bool>)ready.CreateDelegate(typeof(Func<CharacterTable,int,bool>));
         harmony.Patch(step,postfix:new HarmonyMethod(typeof(RoadTalk),nameof(Update)));
     }
-    static readonly System.Collections.Generic.Dictionary<string,RoadLine[]> scenes=
+    static readonly Dictionary<string,RoadLine[]> scenes=
         RoadLine.All.GroupBy(l=>l.Scene).ToDictionary(g=>g.Key,g=>g.ToArray());
     long next=-1;
-    double quiet,travel;
+    double quiet,travel,rest,contextAfter;
+    readonly Dictionary<int,double> heard=new();
+    string Encounter(World w,PopulationData data,int observer){
+        if(w.GameHours<contextAfter || Witness==null ||
+           w.Systems.OfType<Meitou.Simulation.Crime.CrimeSystem>().FirstOrDefault() is not {} sight)return null;
+        int traders=data.FactionIndex("1084-gamedata.base"),hunters=data.FactionIndex("55101-rebirth.mod"),
+            manhunters=data.FactionIndex("54587-rebirth.mod");
+        var t=w.Characters;
+        var at=t.Next[observer].Position;
+        var hits=nearby;
+        hits.Clear();
+        w.Grid.Query(at.X,at.Z,150,ref hits,static (int slot,ref List<int> list)=>list.Add(slot));
+        bool slavers=false;
+        foreach(int j in hits){
+            if(t.Cold(j) is not {IsPlayer:false} npc || npc.Medical?.Dead==true || !t.Next[j].Alive ||
+               Vector3.DistanceSquared(at,t.Next[j].Position)>150*150)continue;
+            bool slave=npc.SlaveState==1;
+            int faction=npc.Faction;
+            if(!slave && (npc.SlaveState!=0 || faction<0 || npc.IsImprisoned ||
+               (faction!=traders && faction!=hunters && faction!=manhunters)))continue;
+            if(!(Witness(sight,w,observer,j,npc,150)>0))continue;
+            if(slave)return "slaves";
+            slavers=true;
+        }
+        return slavers?"slavers":null;
+    }
     string location;
     Vector3 last;
     int sequence;
@@ -41,8 +67,9 @@ public sealed class RoadTalk
     int shoutStart=1;
     bool joined;
     static void Update(DialogueSystem __instance,World __0,PopulationData ____data){
-        if(!__instance.Settings.AmbientEvents)return;
         var state=states.GetOrCreateValue(__0);
+        state.Patrol(__instance,__0,____data);
+        if(!__instance.Settings.AmbientEvents)return;
         // Wait for loading and the character editor before the first exchange.
         if(state.Alerts(__instance,__0,____data))return;
         if(state.next<0)state.next=__0.Tick+360;
@@ -59,7 +86,7 @@ public sealed class RoadTalk
     static bool Say(DialogueSystem system,World w,PopulationData data,int speaker,CharacterId partner,int rootId){
         if(data.Dialogue.Node(SinoriaIds.Id(rootId)) is not {} root)return false;
         object[] args={w,w.Characters.IdOf(speaker),partner,root,0,true,false,true};
-        if(start.GetParameters().Length==9)Array.Resize(ref args,9);
+        Array.Resize(ref args,start.GetParameters().Length);
         return (bool)start.Invoke(system,args);
     }
 
@@ -136,14 +163,19 @@ public sealed class RoadTalk
             bool arrival=location!=town || joined!=c.IsPlayer;
             if(!c.IsPlayer && town!=RoadLine.Home)return;
             bool moved=Vector3.DistanceSquared(pos,last)>450*450;
-            if(!arrival && (w.GameHours<travel || (c.IsPlayer && !moved)))return;
+            var encounter=c.IsPlayer && Member(c)==6 ? Encounter(w,data,i) : null;
+            bool routine=arrival || w.GameHours>=travel && (!c.IsPlayer || moved || w.GameHours>=rest);
+            if(!routine && encounter==null)return;
             bool Run(string scene){
                 if(!scenes.TryGetValue(scene,out var lines))return false;
                 int offset=(int)((w.Seed+(ulong)sequence*7+(ulong)(w.GameHours/3))%(ulong)lines.Length);
-                // Alternate openers when possible, then try the other voices.
+                // Keep a rotation within each scene while alternating who opens.
+                var rotation=lines.Skip(offset).Concat(lines.Take(offset))
+                    .OrderBy(l=>heard.TryGetValue(l.Id,out double time)?time:double.NegativeInfinity).ToArray();
                 for(int pass=0;pass<2;pass++)
                 for(int n=0;n<lines.Length;n++){
-                    var line=lines[(n+offset)%lines.Length];
+                    var line=rotation[n];
+                    if(heard.TryGetValue(line.Id,out double when) && w.GameHours-when<6)continue;
                     if((line.Speaker!=6)!=(pass==0?preferGuard:!preferGuard))continue;
                     if(own && line.Partner==0)continue;
                     int speaker=c.IsPlayer?slots[line.Speaker]:i;
@@ -164,6 +196,7 @@ public sealed class RoadTalk
                         }
                     }
                     if(partner>=0 && Say(system,w,data,speaker,t.IdOf(partner),line.Id)){
+                        heard[line.Id]=w.GameHours;
                         preferGuard=line.Speaker==6;
                         return true;
                     }
@@ -174,7 +207,10 @@ public sealed class RoadTalk
             if(!c.IsPlayer)spoke=Run("visitor");
             else {
                 bool company=!own && (!joined || sequence%3==1);
-                spoke=(company && !joined && Run("company")) || (arrival && town!="" && Run(town)) ||
+                spoke=encounter!=null && Run(encounter);
+                if(spoke)contextAfter=w.GameHours+3;
+                else if(!routine)return;
+                else spoke=(company && !joined && Run("company")) || (town!="" && (arrival || w.GameHours>=rest) && Run(town)) ||
                       (company && joined && Run("company")) ||
                       Run(town==""?"road":"town") || (!company && !own && Run("company"));
             }
@@ -184,6 +220,7 @@ public sealed class RoadTalk
                 location=town;
                 joined=c.IsPlayer;
                 quiet=w.GameHours+.6;
+                rest=w.GameHours+6;
                 travel=w.GameHours+(c.IsPlayer?3:6);
             }else next=w.Tick+300;
             return;

@@ -105,15 +105,25 @@ public static class Escort
            table.Cold(v) is not {IsPlayer:true} fox || fox.Race?.StringId!="1-Meitou Kitsune.mod" ||
            !fox.CarriedBy.IsNone || fox.Medical?.Incapacitated==true || fox.IsImprisoned ||
            world.Squads.Find(fox.SquadId) is not {} squad)return false;
+        return HasVouch(world,v,fox)==permit;
+    }
+
+    static bool HasVouch(World world,int v,CharacterCold fox){
+        var table=world.Characters;
+        if(world.Squads.Find(fox.SquadId) is not {} squad)return false;
         foreach(var id in squad.Members){
             if(!table.TryResolveNext(id,out int i) || table.Cold(i) is not {IsPlayer:true} man ||
                man.Faction!=fox.Faction || man.Appearance?.Female!=false || man.Medical?.Incapacitated!=false ||
                man.IsImprisoned || !man.CarriedBy.IsNone || (int)man.InSomething!=0)continue;
             if(CanVouch(man.Race?.StringId,System.Numerics.Vector3.DistanceSquared(table.Next[v].Position,table.Next[i].Position)))
-                return permit;
+                return true;
         }
-        return !permit;
+        return false;
     }
+
+    public static bool Unescorted(World w,int slot,CharacterCold c)=>
+        c is {IsPlayer:true,IsImprisoned:false,Medical.Incapacitated:false} && c.CarriedBy.IsNone &&
+        c.Race?.StringId=="1-Meitou Kitsune.mod" && w.Squads.Find(c.SquadId)!=null && !HasVouch(w,slot,c);
 
     public static bool CanVouch(string race,float distanceSquared)=>
         race is "17-gamedata.quack" or "18019-gamedata.base" && distanceSquared<=60*60;

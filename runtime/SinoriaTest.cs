@@ -125,6 +125,7 @@ static class SinoriaTest {
         Console.WriteLine("Ran dialogue, Warm/Kind and skills OK");
         foreach(var scene in RoadLine.All){
             var root=dialogues.Node(Id(scene.Id));
+            if(root.OnceOnly || root.CooldownHours!=6)throw new Exception("Road dialogue replay "+scene.Id);
             var first=root.Children.Single();
             var reply=first.Children.Single();
             if(!root.Monologue || !root.IsCharacter.Contains(Id(scene.Speaker)) || first.Speaker!=Talker.Me || reply.Speaker!=Talker.Target || reply.Children.Single().Speaker!=Talker.Me || reply.Texts.Single()!=scene.Reply)throw new Exception("Road dialogue "+scene.Id);

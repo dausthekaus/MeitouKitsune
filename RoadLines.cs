@@ -19,6 +19,18 @@ public sealed class RoadLine
     public const string Home="10002-Meitou Kitsune.mod", Lagoon="1082-gamedata.base",
         Hub="18919-Newwworld.mod", End="49386-rebirth.mod";
     public static readonly RoadLine[] All={
+        new(1800,"slavers",30,"Kaede, ¿ves a esos esclavistas? Si preguntan, somos la avanzada de una escolta de cien espadas.","Mi señora, somos cuatro.","Por eso te necesito tan seria cuando lo diga."),
+        new(1810,"slavers",6,"Christina, hay esclavistas cerca. Guarda el sello de tu casa.","Pensaba enseñárselo. A una noble la escuchan.","Y luego, cuando te hayas ido, ¿a quién crees que van a castigar?",30),
+        new(1820,"slavers",6,"Esclavistas. Me están entrando unas ganas terribles de robar.","¿Desde cuándo necesitas una excusa, Chihaya?","Desde que lo único que quiero llevarme son las llaves.",32),
+        new(1830,"slaves",31,"Misaki, ¿qué puedo poner debajo de un grillete para que no abra más la herida?","Un trozo de tela limpia. ¿Por qué te quitas la faja?","Porque la tuya tiene sangre y la mía tiene dos metros."),
+        new(1840,"slaves",6,"¿Le pregunto si quiere venir con nosotras cuando se libre de esas cadenas?","Primero pregúntale cómo se llama, Misaki.","Tienes razón. Y luego me presento yo.",31),
+        new(1850,"slaves",32,"Chihaya, si conseguimos quitarle los grilletes, ¿sabrías borrar sus huellas?","Con una rama. ¿Y las nuestras?","Las nuestras las dejamos bien claras. En dirección contraria."),
+        new(1860,"town",30,"En casa me sentaban a la mesa antes que a ti, Kaede. ¿Alguna vez te quedaste sin cenar?","Una vez. La noche que escondiste tres bollos en la manga.","¡Eran para ti! Me quedé dormida esperándote."),
+        new(1870,"town",6,"Dicen que en el Imperio te pueden encerrar por pobre.","¿Y cómo se paga la multa, Chihaya?","Me parece que acabas de descubrir el negocio.",32),
+        new(1880,"town",31,"¿Cuánto cuesta que un médico mire a alguien sin un solo cat?","Si me lo preguntas a mí, nada.","Estupendo. Si preguntan en la posada, hoy somos tu escolta."),
+        new(1890,"road",6,"¿Por qué sigues llevando esa katana mellada, Christina?","La forjó una aprendiz. El maestro borró su firma y puso la suya.","Dámela esta noche. Aún me acuerdo de cómo escribía su nombre.",30),
+        new(1900,"road",32,"Una vez vi a un noble hacer arrodillarse a un campesino por pisar su sombra.","¿Qué hiciste?","Abrí mi sombrilla sobre el campesino. Chihaya, tendrías que haberle visto la cara."),
+        new(1910,"road",6,"En la Nación Sagrada me pidieron que trajera a un hombre para que respondiera por mí.","¿A ti, Misaki? ¡Si hasta Kiria te pide permiso para levantarse cuando tiene fiebre!","Y con lo que me cuesta que me haga caso.",31),
         new(930,Home,31,"Misaki, ¿cuántas cantimploras llevas?","Cuatro. Y una quinta para quien se cruce con Christina.","Bien. Ayer regaló la mía.",30),
         new(940,Home,32,"Chihaya, ¿por qué suena tu mochila?","Son las campanillas del santuario. Dan suerte.","Devuélvelas antes de que Fumika oiga cuánta suerte tenemos.",31),
         new(950,Home,30,"¿Has traído ropa de gala, Kaede?","Sí. La misma, sin sangre.","Qué alivio. Habría sido horrible ir más elegante que tú.",32),

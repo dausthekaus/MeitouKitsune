@@ -28,9 +28,11 @@ class Verify {
     RoadTalk.Install(new Harmony("meitou-kitsune-road-test"));
     SinoriaTest.Run(db,game,merged);
     BlessingTest.Run(db);
-    var shrine=merged.Records.Skip(14).Take(4);
-    foreach(var record in merged.Records.Skip(31).Concat(shrine))
-        foreach(var link in record.References.Values.SelectMany(x=>x))
+    PatrolTest.Run(db);
+    RoadTest.Run(db);
+    // Workshop can reorder records. Optional animation links are checked against Greenlander below.
+    foreach(var record in merged.Records)
+        foreach(var link in record.References.Where(x=>record.StringId!="1-Meitou Kitsune.mod" || x.Key!="animation files").SelectMany(x=>x.Value))
             if(db.Find(link.TargetStringId)==null)throw new Exception($"Missing {link.TargetStringId} on {record.Name}");
     Console.WriteLine("Inari OK: initial research, construction, mesh, collision, village references");
  }

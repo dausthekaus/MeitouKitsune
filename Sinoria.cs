@@ -157,6 +157,9 @@ static partial class Sinoria {
             Link(holy,"dialogs",root.StringId,ev);
             return root;
         }
+        Talk(1700,"Okran · Intrusa","¡Tú, la de las orejas de zorro! No veo a tu custodio. Busca a un hombre humano de tu escuadra o sal de aquí.");
+        Talk(1702,"Okran · Último aviso","¡Último aviso, Kitsune! ¡Abandona la ciudad o trae a tu custodio! A la próxima desenvaino.");
+        Talk(1704,"Okran · A las armas","¡Se acabó la paciencia! ¡Guardias, a por la intrusa!");
         var sight=GateEvent(1520,3);
         sight.Ints["repetition limit"]=6; // Avoid repeated walk-ups for each member of a group.
         var challenge=GateEvent(1521,1);
@@ -654,7 +657,7 @@ static partial class Sinoria {
             var root=Add(scene.Id,Dialogue,"Christina · "+scene.Scene+" "+scene.Id);
             root.Bools["monologue"]=true;
             root.Floats["chance permanent"]=root.Floats["chance temporary"]=100;
-            root.Ints["repetition limit"]=scene.Scene==RoadLine.Lagoon?5:4;
+            root.Ints["repetition limit"]=2; // Six game hours, including return visits to the Lagoon.
             Link(root,"is character",Id(scene.Speaker));
             var first=Line(root,scene.Id+1,scene.First);
             var reply=Line(first,scene.Id+2,scene.Reply,true);

@@ -60,11 +60,11 @@ Las tres preguntas de la taberna son opcionales. Kaede recuerda las escapadas de
 
 ## Por los caminos de Kenshi · 0.9.4
 
-En el inicio de Sinoria, Christina conversa con Kaede, Misaki y Chihaya. Hay tres charlas en casa, seis en el camino, tres en ciudades y cinco sobre lugares concretos. En Flats Lagoon cada guardia tiene una respuesta diferente. En The Hub interviene Kaede y en World's End, Misaki.
+En el inicio de Sinoria, Christina conversa con Kaede, Misaki y Chihaya. El grupo comenta el camino, las ciudades y lo que sucede en Sinoria. Hay seis conversaciones especiales al ver esclavistas o personas esclavizadas. En Flats Lagoon cada guardia tiene una respuesta diferente. En The Hub interviene Kaede y en World's End, Misaki.
 
 En otros inicios hay seis charlas adicionales. Antes del reclutamiento, Christina puede hablar con un visitante del jugador en Sinoria. Después, puede conversar con otro integrante humanoide de su escuadrón ajeno a la escolta. La réplica de ese compañero es automática y no supone una decisión de juego.
 
-Las conversaciones requieren que las dos personas estén cerca, despiertas y fuera de combate. Una llegada puede provocar una conversación tras 36 minutos de juego de silencio. En ruta, dentro de la misma zona, tienen que transcurrir tres horas de juego y el grupo debe haberse desplazado al menos 450 unidades. Ante visitantes, la espera entre saludos es de seis horas. El diálogo de cada pareja en Flats Lagoon solo se activa una vez. Los demás tienen un intervalo individual de siete días de juego. La pausa general se calcula por sesión y los límites individuales usan la memoria de diálogo del juego.
+Las conversaciones requieren que las dos personas estén cerca, despiertas y fuera de combate. Una llegada puede provocar una conversación tras 36 minutos de juego de silencio. En ruta, dentro de la misma zona, tienen que transcurrir tres horas de juego y el grupo debe haberse desplazado al menos 450 unidades. Ante visitantes, la espera entre saludos es de seis horas. Si el grupo permanece en el mismo lugar, puede volver a conversar tras seis horas. Cada diálogo, incluidos los de Flats Lagoon, puede volver a aparecer después de seis horas de juego. Los comentarios sobre esclavistas y personas esclavizadas se espacian al menos tres horas entre sí. La pausa general se calcula por sesión y los límites individuales usan la memoria de diálogo del juego.
 
 ## Las voces de la escolta · 0.10.0
 

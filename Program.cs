@@ -4,7 +4,7 @@ var records=new[]{"gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"}.
 const string mod="Meitou Kitsune";
 const string folder="mod/"+mod+"/";
 const string prefix="./mods/"+mod+"/";
-var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.21.0",Version=21,NextId=34};
+var file=new FcsFile{Author="Meitou",Description="Kitsune | Personal build 0.23.0",Version=23,NextId=34};
 file.Dependencies.AddRange(["gamedata.base","Newwworld.mod","Dialogue.mod","rebirth.mod"]);
 FcsRecord Clone(string original,int index,string name){
     var layers=records.Where(r=>r.StringId==original).ToArray();

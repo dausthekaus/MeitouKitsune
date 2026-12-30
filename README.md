@@ -1,6 +1,18 @@
-# Meitou Kitsune 0.21.0 · uso personal
+# Meitou Kitsune 0.23.0 · uso personal
 
 Proyecto privado. El repositorio contiene el código fuente, las pruebas y las herramientas de construcción. Los recursos derivados del juego y los paquetes instalables se generan localmente.
+
+## Versión 0.23.0 · Voces del camino
+
+Las conversaciones de Christina y su escolta pueden volver a escucharse después de seis horas de juego, incluso en Flats Lagoon. El grupo también habla cuando se queda a descansar. Se alternan las voces y se da prioridad a las conversaciones menos recientes.
+
+Hay doce conversaciones nuevas sobre la esclavitud, el hambre y los abusos de poder. Seis dependen de que Christina vea a un esclavista o a una persona esclavizada. Todas son ambientales y no ordenan ataques ni alteran la reputación.
+
+## Versión 0.22.0 · Patrullas de la Nación Sagrada
+
+En Meitou, la guardia de una ciudad o aldea de la Nación Sagrada puede descubrir a una Kitsune del jugador sin escolta dentro del poblado. Se aplica la misma regla de la puerta. Debe acompañarla un hombre humano Greenlander o Scorchlander de su escuadra, libre, consciente y a 60 unidades o menos.
+
+Tras el primer aviso hay 15 segundos de simulación para retirarse. El último aviso concede otros 10 segundos. Si sigue a la vista y sin escolta, el guardia que la detecta recibe la orden de atacar. Salir, recuperar la escolta o perder de vista a la guardia sin que nadie más la detecte reinicia los avisos. Cada Kitsune se evalúa por separado. La cuenta se reinicia al cargar una partida. Las reacciones del juego a un combate ya iniciado siguen sus reglas habituales.
 
 ## Versión 0.21.0 · Colas y peinados
 
@@ -53,7 +65,7 @@ El paquete principal reúne la raza, la aldea de Sinoria, Mikoto en The Hub y el
 
 Retira **Meitou Kitsune Village** de la lista activa y guarda su carpeta fuera de mods antes de instalar a mano. Los identificadores de la aldea han cambiado. Empieza una partida nueva y conserva una copia de la versión anterior para abrir partidas antiguas. Una partida con ediciones de nivel guardadas puede volver a superponer edificios.
 
-Se distribuyen **MeitouKitsune-0.21.0.zip** y, opcionalmente, **MeitouKitsuneOrigins-0.21.0.zip**.
+Se distribuyen **MeitouKitsune-0.23.0.zip** y, opcionalmente, **MeitouKitsuneOrigins-0.23.0.zip**.
 
 ## Instalar desde el ZIP
 
@@ -179,7 +191,7 @@ El reclutamiento ofrece tres preguntas opcionales con intervenciones de la escol
 
 ## Versión 0.9.4 · Por los caminos de Kenshi
 
-`RoadLines.cs` contiene 23 conversaciones de tres frases. `Sinoria.cs` genera los registros de diálogo. El complemento `runtime/RoadTalk.cs` los activa con los globos de Meitou usando el lugar, el inicio de partida, la distancia y el estado de los dos personajes. Requiere ambos mods. Las conversaciones del viaje no cambian la relación, el inventario ni el reclutamiento. Consulta [PUEBLO.md](PUEBLO.md) para los detalles.
+`RoadLines.cs` contiene 47 conversaciones de tres frases. `Sinoria.cs` genera los registros de diálogo. El complemento `runtime/RoadTalk.cs` los activa con los globos de Meitou usando el lugar, el inicio de partida, la distancia y el estado de los dos personajes. Requiere ambos mods. Las conversaciones del viaje no cambian la relación, el inventario ni el reclutamiento. Consulta [PUEBLO.md](PUEBLO.md) para los detalles.
 
 ## Versión 0.10.0 · Las voces de la escolta
 
